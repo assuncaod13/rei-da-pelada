@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rei da Pelada — Organizador de Futebol</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#16a34a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rei da Pelada">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg-950: #070d14;
+      --bg-900: #0c1520;
+      --bg-800: #132030;
+      --bg-700: #1c2e42;
+      --border: #1e293b;
+      --border-soft: rgba(51, 65, 85, 0.65);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-hover: #34d399;
+      --amber: #fbbf24;
+      --sky: #38bdf8;
+      --rose: #f43f5e;
+      --orange: #f97316;
+      --purple: #a855f7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-950);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 55%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 40px, transparent 40px, transparent 80px);
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 0 16px; }
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .main-content { flex: 1; padding: 24px 0 40px; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(7, 13, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+    }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex; align-items: center; justify-content: center;
+      color: #070d14; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-size: 17px; font-weight: 800; margin: 0; color: #fff; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .pill-quadra { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.32); }
+    .pill-society { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.32); }
+    .pill-campo { background: rgba(251, 191, 36, 0.14); color: #fcd34d; border-color: rgba(251, 191, 36, 0.32); }
+    .pill-offline { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    .pill-online { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); }
+
+    /* Role Switcher */
+    .role-switch {
+      display: inline-flex; padding: 4px; border-radius: 12px;
+      background: var(--bg-900); border: 1px solid var(--border);
+    }
+    .role-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); transition: all 0.15s;
+    }
+    .role-btn.active-player { background: var(--emerald); color: #052e16; }
+    .role-btn.active-admin { background: var(--amber); color: #1e1b04; }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex; align-items: center; gap: 6px; padding-bottom: 10px;
+      overflow-x: auto; scrollbar-width: thin;
+    }
+    .nav-tab {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 11px; font-size: 12px; font-weight: 600;
+      color: var(--text-muted); border: 1px solid transparent; transition: all 0.15s;
+    }
+    .nav-tab:hover { color: #fff; background: rgba(19, 32, 48, 0.6); }
+    .nav-tab.active {
+      background: var(--bg-800); color: var(--emerald-hover);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    /* Cards & Grids */
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: rgba(12, 21, 32, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .card-sub {
+      background: rgba(7, 13, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .scoreboard-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; }
+
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-5 { grid-template-columns: repeat(5, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 820px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .scoreboard-grid { grid-template-columns: 4fr 3fr 4fr; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      min-height: 42px; transition: all 0.15s; text-decoration: none;
+    }
+    .btn-lg { padding: 13px 20px; font-size: 14px; min-height: 48px; border-radius: 14px; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; min-height: 34px; border-radius: 10px; }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-950); border: 1px solid #334155; border-radius: 12px; padding: 4px;
+    }
+    .stepper-val { min-width: 36px; text-align: center; font-size: 15px; font-weight: 800; color: #fff; }
+    .btn-emerald { background: var(--emerald); color: #052e16; }
+    .btn-emerald:hover { background: var(--emerald-hover); }
+    .btn-amber { background: var(--amber); color: #1c1917; }
+    .btn-amber:hover { filter: brightness(1.06); }
+    .btn-sky { background: var(--sky); color: #082f49; }
+    .btn-sky:hover { filter: brightness(1.08); }
+    .btn-slate { background: var(--bg-800); color: #e2e8f0; border: 1px solid var(--border-soft); }
+    .btn-slate:hover { background: var(--bg-700); }
+    .btn-rose-soft { background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-rose-soft:hover { background: rgba(244, 63, 94, 0.25); }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-whatsapp:hover { background: #22c55e; }
+    .w-full { width: 100%; }
+
+    /* Inputs */
+    .label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .input, .select, .textarea {
+      width: 100%; background: var(--bg-950); border: 1px solid #334155;
+      border-radius: 11px; padding: 9px 12px; font-size: 13px; color: #fff;
+      outline: none; transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--emerald); }
+
+    /* Typography helpers */
+    .section-title { font-size: 14px; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .stat-num { font-size: 26px; font-weight: 900; margin: 4px 0 0; }
+    .score-num { font-size: 52px; font-weight: 900; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+    .timer-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px; font-weight: 900; padding: 5px 12px; border-radius: 11px;
+      background: var(--bg-950); border: 1px solid var(--border); color: #fff;
+    }
+    .timer-box.running { color: var(--emerald-hover); border-color: rgba(16, 185, 129, 0.45); }
+
+    /* Team Colors */
+    .dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; padding: 4px 8px; border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { padding: 8px 6px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-weight: 600; }
+    td { padding: 10px 6px; border-bottom: 1px solid rgba(30, 41, 59, 0.55); }
+    tr:hover td { background: rgba(30, 41, 59, 0.25); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-900); border: 1px solid #334155; border-radius: 18px;
+      width: 100%; max-width: 460px; padding: 20px; box-shadow: 0 24px 50px rgba(0,0,0,0.55);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-box.wide { max-width: 680px; }
+    .toast-root {
+      position: fixed; bottom: 16px; right: 16px; z-index: 60;
+      display: flex; flex-direction: column; gap: 8px; max-width: 340px; width: calc(100% - 32px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      border: 1px solid; box-shadow: 0 12px 24px rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast-success { background: rgba(6, 78, 59, 0.95); border-color: rgba(16, 185, 129, 0.5); color: #d1fae5; }
+    .toast-info { background: rgba(15, 23, 42, 0.95); border-color: rgba(56, 189, 248, 0.5); color: #e0f2fe; }
+    .toast-warn { background: rgba(120, 53, 15, 0.95); border-color: rgba(251, 191, 36, 0.5); color: #fef3c7; }
+    .toast-error { background: rgba(136, 19, 55, 0.95); border-color: rgba(244, 63, 94, 0.5); color: #ffe4e6; }
+
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .divider { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    .scroll-list { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'rei_da_pelada_v2';
+
+      const ICONS = {
+        crown: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
+        user: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>',
+        trophy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        users: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        shuffle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>',
+        chart: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+        sliders: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>',
+        play: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+        pause: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+        reset: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+        share: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>',
+        link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+        lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        sync: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+        x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+      };
+
+      const MODALITIES = {
+        quadra: {
+          id: 'quadra',
+          label: 'Quadra (Futsal)',
+          shortLabel: 'Quadra',
+          playersPerTeam: 5,
+          matchMinutes: 7,
+          goalLimit: 2,
+          description: '4 na linha + 1 goleiro • Jogos rápidos de 7 min ou 2 gols',
+          pillClass: 'pill-quadra',
+          pitchRatio: '40m × 20m'
+        },
+        society: {
+          id: 'society',
+          label: 'Society (Fut-7)',
+          shortLabel: 'Society',
+          playersPerTeam: 7,
+          matchMinutes: 10,
+          goalLimit: 2,
+          description: '6 na linha + 1 goleiro • Jogos de 10 min ou 2 gols',
+          pillClass: 'pill-society',
+          pitchRatio: '50m × 30m'
+        },
+        campo: {
+          id: 'campo',
+          label: 'Campo (Fut-11)',
+          shortLabel: 'Campo',
+          playersPerTeam: 11,
+          matchMinutes: 15,
+          goalLimit: 3,
+          description: '10 na linha + 1 goleiro • Tempos de 15 min ou 3 gols',
+          pillClass: 'pill-campo',
+          pitchRatio: '105m × 68m'
+        }
+      };
+
+      const TEAM_COLORS = [
+        { name: 'Time Verde', hex: '#10b981', border: 'rgba(16,185,129,0.45)', text: '#34d399' },
+        { name: 'Time Laranja', hex: '#f97316', border: 'rgba(249,115,22,0.45)', text: '#fb923c' },
+        { name: 'Time Azul', hex: '#0ea5e9', border: 'rgba(14,165,233,0.45)', text: '#38bdf8' },
+        { name: 'Time Amarelo', hex: '#fbbf24', border: 'rgba(251,191,36,0.45)', text: '#fcd34d' },
+        { name: 'Time Roxo', hex: '#a855f7', border: 'rgba(168,85,247,0.45)', text: '#c084fc' },
+        { name: 'Time Vermelho', hex: '#f43f5e', border: 'rgba(244,63,94,0.45)', text: '#fb7185' }
+      ];
+
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      }
+
+      function createDefaultState() {
+        const samplePlayers = [
+          { id: 'p1', name: 'Gabriel Silva', pos: 'Goleiro', skill: 4, confirmed: true, goals: 0, assists: 1, wins: 3, matches: 4, goalsConceded: 1 },
+          { id: 'p2', name: 'Lucas Mendes', pos: 'Linha', skill: 5, confirmed: true, goals: 4, assists: 2, wins: 4, matches: 5 },
+          { id: 'p3', name: 'Matheus Costa', pos: 'Linha', skill: 4, confirmed: true, goals: 3, assists: 3, wins: 3, matches: 5 },
+          { id: 'p4', name: 'Rafael Rocha', pos: 'Linha', skill: 3, confirmed: true, goals: 1, assists: 2, wins: 2, matches: 4 },
+          { id: 'p5', name: 'Bruno Alves', pos: 'Linha', skill: 4, confirmed: true, goals: 2, assists: 1, wins: 3, matches: 5 },
+          { id: 'p6', name: 'Felipe Santos', pos: 'Goleiro', skill: 4, confirmed: true, goals: 0, assists: 0, wins: 2, matches: 4, goalsConceded: 3 },
+          { id: 'p7', name: 'Thiago Lima', pos: 'Linha', skill: 5, confirmed: true, goals: 5, assists: 1, wins: 3, matches: 5 },
+          { id: 'p8', name: 'Rodrigo Dias', pos: 'Linha', skill: 3, confirmed: true, goals: 1, assists: 3, wins: 2, matches: 4 },
+          { id: 'p9', name: 'Gustavo Nogueira', pos: 'Linha', skill: 4, confirmed: true, goals: 2, assists: 2, wins: 2, matches: 4 },
+          { id: 'p10', name: 'Diego Ferreira', pos: 'Linha', skill: 3, confirmed: true, goals: 1, assists: 0, wins: 1, matches: 4 },
+          { id: 'p11', name: 'Vitor Hugo', pos: 'Goleiro', skill: 3, confirmed: true, goals: 0, assists: 1, wins: 1, matches: 3, goalsConceded: 2 },
+          { id: 'p12', name: 'Caio Ribeiro', pos: 'Linha', skill: 4, confirmed: true, goals: 3, assists: 1, wins: 2, matches: 4 },
+          { id: 'p13', name: 'Leonardo Martins', pos: 'Linha', skill: 5, confirmed: true, goals: 2, assists: 4, wins: 2, matches: 4 },
+          { id: 'p14', name: 'Eduardo Gomes', pos: 'Linha', skill: 3, confirmed: true, goals: 1, assists: 1, wins: 1, matches: 3 },
+          { id: 'p15', name: 'Igor Barbosa', pos: 'Linha', skill: 4, confirmed: true, goals: 2, assists: 0, wins: 1, matches: 3 }
+        ];
+
+        const teams = [
+          { id: 't1', name: 'Time Verde', colorIdx: 0, playerIds: ['p1', 'p2', 'p3', 'p4', 'p5'], streak: 2, wins: 2, matches: 2, goalsFor: 4, goalsAgainst: 1 },
+          { id: 't2', name: 'Time Laranja', colorIdx: 1, playerIds: ['p6', 'p7', 'p8', 'p9', 'p10'], streak: 0, wins: 0, matches: 1, goalsFor: 0, goalsAgainst: 2 },
+          { id: 't3', name: 'Time Azul', colorIdx: 2, playerIds: ['p11', 'p12', 'p13', 'p14', 'p15'], streak: 0, wins: 0, matches: 1, goalsFor: 1, goalsAgainst: 2 }
+        ];
+
+        return {
+          role: 'player',
+          activeTab: 'arena',
+          adminPinEnabled: true,
+          adminPin: '1234',
+          adminName: 'ADM',
+          adminPinChanged: false,
+          adminUnlocked: false,
+          operationMode: 'offline', // 'offline' | 'online'
+          playerLinkLocked: false,
+          sync: {
+            roomCode: 'PELADA-01',
+            cloudUrl: '',
+            autoSync: false,
+            lastSyncAt: null,
+            lastSyncStatus: 'Local (Offline)'
+          },
+          settings: {
+            title: 'Pelada dos Amigos — Sábado',
+            location: 'Arena Central Society',
+            scheduleType: 'Fim de Semana',
+            dayTime: 'Sábado • 09:00',
+            modality: 'quadra',
+            playersPerTeam: 5,
+            matchMinutes: 7,
+            goalLimit: 2,
+            drawRule: 'penalties',
+            penaltyKicksCount: 3,
+            drawMode: 'balanced',
+            registrationOpen: true
+          },
+          players: samplePlayers,
+          teams: teams,
+          reserves: [],
+          arena: {
+            teamAId: 't1',
+            teamBId: 't2',
+            queueTeamIds: ['t3'],
+            kingTeamId: 't1',
+            scoreA: 1,
+            scoreB: 0,
+            events: [
+              { id: 'ev1', teamSide: 'A', scorerId: 'p2', assistId: 'p3', minute: '02:15' }
+            ],
+            secondsLeft: 7 * 60,
+            timerRunning: false,
+            matchNumber: 3
+          },
+          history: [
+            { id: 'h1', matchNumber: 1, teamAName: 'Time Verde', teamBName: 'Time Azul', scoreA: 2, scoreB: 1, penA: null, penB: null, winnerName: 'Time Verde', modality: 'quadra', time: '09:12' },
+            { id: 'h2', matchNumber: 2, teamAName: 'Time Verde', teamBName: 'Time Laranja', scoreA: 2, scoreB: 0, penA: null, penB: null, winnerName: 'Time Verde', modality: 'quadra', time: '09:24' }
+          ],
+          summaryStatsReady: false,
+          selectedPlayerId: 'p2'
+        };
+      }
+
+      function decodeHashState() {
+        try {
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#jogador=')) {
+            const b64 = decodeURIComponent(hash.slice('#jogador='.length));
+            const jsonStr = decodeURIComponent(escape(atob(b64)));
+            const shared = JSON.parse(jsonStr);
+            if (shared && shared.settings && Array.isArray(shared.players)) {
+              shared.role = 'player';
+              shared.activeTab = 'arena';
+              shared.adminUnlocked = false;
+              shared.playerLinkLocked = true;
+              shared.arena.timerRunning = false;
+              return shared;
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function loadState() {
+        const fromLink = decodeHashState();
+        if (fromLink) return fromLink;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.settings || !Array.isArray(parsed.players)) {
+            return createDefaultState();
+          }
+          parsed.arena.timerRunning = false;
+          if (typeof parsed.settings.penaltyKicksCount !== 'number') parsed.settings.penaltyKicksCount = 3;
+          if (typeof parsed.settings.registrationOpen !== 'boolean') parsed.settings.registrationOpen = true;
+          if (!parsed.adminName) parsed.adminName = 'ADM';
+          if (!parsed.adminPin) parsed.adminPin = '1234';
+          if (typeof parsed.adminPinEnabled !== 'boolean') parsed.adminPinEnabled = true;
+          if (!parsed.operationMode) parsed.operationMode = 'offline';
+          if (!parsed.sync) {
+            parsed.sync = { roomCode: 'PELADA-01', cloudUrl: '', autoSync: false, lastSyncAt: null, lastSyncStatus: 'Local (Offline)' };
+          }
+          if (typeof parsed.summaryStatsReady !== 'boolean') {
+            parsed.summaryStatsReady = false;
+          }
+          parsed.players.forEach(p => {
+            if (typeof p.goalsConceded !== 'number') p.goalsConceded = 0;
+          });
+          if (Array.isArray(parsed.teams)) {
+            parsed.teams.forEach(t => {
+              if (typeof t.wins !== 'number') t.wins = 0;
+              if (typeof t.matches !== 'number') t.matches = 0;
+              if (typeof t.goalsFor !== 'number') t.goalsFor = 0;
+              if (typeof t.goalsAgainst !== 'number') t.goalsAgainst = 0;
+            });
+          }
+          return parsed;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let syncChannel = null;
+      try {
+        if (typeof BroadcastChannel === 'function') {
+          syncChannel = new BroadcastChannel('rei_da_pelada_sync');
+          syncChannel.onmessage = (ev) => {
+            if (ev.data && ev.data.type === 'STATE_UPDATE' && ev.data.payload) {
+              const keepRole = state.role;
+              const keepTab = state.activeTab;
+              const keepUnlocked = state.adminUnlocked;
+              state = ev.data.payload;
+              state.role = keepRole;
+              state.activeTab = keepTab;
+              state.adminUnlocked = keepUnlocked;
+              render();
+            }
+          };
+        }
+      } catch (e) {}
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY && ev.newValue) {
+          try {
+            const incoming = JSON.parse(ev.newValue);
+            if (incoming && incoming.settings) {
+              const keepRole = state.role;
+              const keepTab = state.activeTab;
+              const keepUnlocked = state.adminUnlocked;
+              state = incoming;
+              state.role = keepRole;
+              state.activeTab = keepTab;
+              state.adminUnlocked = keepUnlocked;
+              render();
+            }
+          } catch (e) {}
+        }
+      });
+
+      function saveState(skipBroadcast) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!skipBroadcast && syncChannel) {
+            syncChannel.postMessage({ type: 'STATE_UPDATE', payload: state });
+          }
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let timerInterval = null;
+      let rankingSort = 'goals';
+      let playerSearch = '';
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#10b981', '#fbbf24', '#38bdf8', '#f97316', '#f43f5e'];
+        const particles = Array.from({ length: 48 }, () => ({
+          x: canvas.width / 2,
+          y: canvas.height * 0.6,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        }));
+        let frame = 0;
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.alpha -= 0.018;
+            if (p.alpha > 0) {
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+            }
+          });
+          frame++;
+          if (frame < 75) requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function showToast(message, type) {
+        const root = document.getElementById('toast-root');
+        if (!root) return;
+        const el = document.createElement('div');
+        el.className = 'toast toast-' + (type || 'info');
+        el.textContent = message;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 280);
+        }, 2800);
+      }
+
+      function formatTime(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function getElapsedFormatted() {
+        const total = (state.settings.matchMinutes || 7) * 60;
+        const elapsed = Math.max(0, total - (state.arena.secondsLeft || 0));
+        return formatTime(elapsed);
+      }
+
+      function getPlayer(id) {
+        return state.players.find(p => p.id === id) || null;
+      }
+
+      function getTeam(id) {
+        return state.teams.find(t => t.id === id) || null;
+      }
+
+      function getTeamColor(team) {
+        if (!team) return TEAM_COLORS[0];
+        return TEAM_COLORS[team.colorIdx % TEAM_COLORS.length];
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function toggleTimer() {
+        if (state.arena.timerRunning) {
+          stopTimer();
+        } else {
+          if (state.arena.secondsLeft <= 0) {
+            state.arena.secondsLeft = state.settings.matchMinutes * 60;
+          }
+          state.arena.timerRunning = true;
+          if (timerInterval) clearInterval(timerInterval);
+          timerInterval = setInterval(() => {
+            if (!state.arena.timerRunning) {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              return;
+            }
+            if (state.arena.secondsLeft > 0) {
+              state.arena.secondsLeft -= 1;
+              const timerEl = document.getElementById('live-timer-display');
+              if (timerEl) timerEl.textContent = formatTime(state.arena.secondsLeft);
+              if (state.arena.secondsLeft === 0) {
+                stopTimer();
+                if (state.arena.scoreA === state.arena.scoreB && state.settings.drawRule === 'penalties' && state.role === 'admin') {
+                  showToast('Tempo esgotado com empate! Hora dos pênaltis.', 'warn');
+                  openPenaltyModal();
+                } else {
+                  showToast('Tempo esgotado! Encerre a partida para rodar a fila.', 'warn');
+                }
+              }
+            }
+          }, 1000);
+          saveState();
+          render();
+        }
+      }
+
+      function stopTimer() {
+        state.arena.timerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        saveState();
+        render();
+      }
+
+      function resetTimer() {
+        stopTimer();
+        state.arena.secondsLeft = state.settings.matchMinutes * 60;
+        saveState();
+        render();
+      }
+
+      function openGoalModal(side) {
+        if (state.role !== 'admin') return;
+        const teamId = side === 'A' ? state.arena.teamAId : state.arena.teamBId;
+        const team = getTeam(teamId);
+        if (!team) {
+          showToast('Selecione os times na arena primeiro.', 'warn');
+          return;
+        }
+        const teamPlayers = team.playerIds.map(getPlayer).filter(Boolean);
+        const modalRoot = document.getElementById('modal-root');
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="modal-box">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <div class="flex-row">
+                  <span class="dot" style="background:${getTeamColor(team).hex}"></span>
+                  <h3 class="section-title">Registrar Gol — ${escapeHtml(team.name)}</h3>
+                </div>
+                <button type="button" id="close-goal-modal" class="muted">${ICONS.x}</button>
+              </div>
+              <form id="goal-form" class="stack" style="gap:14px;">
+                <div>
+                  <label class="label">Autor do Gol</label>
+                  <select id="goal-scorer-select" class="select">
+                    <option value="">Gol contra / Sem autor específico</option>
+                    ${teamPlayers.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.pos})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="label">Assistência (opcional)</label>
+                  <select id="goal-assist-select" class="select">
+                    <option value="">Sem assistência</option>
+                    ${teamPlayers.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex-row" style="padding-top:6px;">
+                  <button type="button" id="cancel-goal-modal" class="btn btn-slate" style="flex:1;">Cancelar</button>
+                  <button type="submit" class="btn btn-emerald" style="flex:1;">Confirmar Gol</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+        const close = () => { modalRoot.innerHTML = ''; };
+        document.getElementById('close-goal-modal').addEventListener('click', close);
+        document.getElementById('cancel-goal-modal').addEventListener('click', close);
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') close();
+        });
+        document.getElementById('goal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const scorerId = document.getElementById('goal-scorer-select').value || null;
+          let assistId = document.getElementById('goal-assist-select').value || null;
+          if (assistId && assistId === scorerId) assistId = null;
+
+          if (side === 'A') state.arena.scoreA += 1;
+          else state.arena.scoreB += 1;
+
+          if (scorerId) {
+            const sp = getPlayer(scorerId);
+            if (sp) sp.goals += 1;
+          }
+          if (assistId) {
+            const ap = getPlayer(assistId);
+            if (ap) ap.assists += 1;
+          }
+
+          state.arena.events.push({
+            id: uid(),
+            teamSide: side,
+            scorerId,
+            assistId,
+            minute: getElapsedFormatted()
+          });
+
+          close();
+          saveState();
+          render();
+          launchConfetti();
+
+          const limit = Number(state.settings.goalLimit) || 0;
+          if (limit > 0 && (state.arena.scoreA >= limit || state.arena.scoreB >= limit)) {
+            showToast(`Gooool! ${team.name} atingiu o limite de ${limit} gols!`, 'success');
+          } else {
+            showToast(`Gol registrado para ${team.name}!`, 'success');
+          }
+        });
+      }
+
+      function removeGoalEvent(eventId) {
+        if (state.role !== 'admin') return;
+        const idx = state.arena.events.findIndex(e => e.id === eventId);
+        if (idx === -1) return;
+        const ev = state.arena.events[idx];
+        if (ev.teamSide === 'A' && state.arena.scoreA > 0) state.arena.scoreA -= 1;
+        if (ev.teamSide === 'B' && state.arena.scoreB > 0) state.arena.scoreB -= 1;
+        if (ev.scorerId) {
+          const sp = getPlayer(ev.scorerId);
+          if (sp && sp.goals > 0) sp.goals -= 1;
+        }
+        if (ev.assistId) {
+          const ap = getPlayer(ev.assistId);
+          if (ap && ap.assists > 0) ap.assists -= 1;
+        }
+        state.arena.events.splice(idx, 1);
+        saveState();
+        render();
+        showToast('Gol removido do placar.', 'info');
+      }
+
+      function finishMatch(forcedWinnerSide, penaltySummary) {
+        if (state.role !== 'admin') return;
+        const teamA = getTeam(state.arena.teamAId);
+        const teamB = getTeam(state.arena.teamBId);
+        if (!teamA || !teamB) {
+          showToast('É necessário ter 2 times em campo para encerrar.', 'warn');
+          return;
+        }
+
+        stopTimer();
+
+        let winnerSide = forcedWinnerSide || null;
+        if (!winnerSide) {
+          if (state.arena.scoreA > state.arena.scoreB) winnerSide = 'A';
+          else if (state.arena.scoreB > state.arena.scoreA) winnerSide = 'B';
+          else if (state.settings.drawRule === 'penalties') {
+            openPenaltyModal();
+            return;
+          } else {
+            winnerSide = 'DRAW';
+          }
+        }
+
+        const updateTeamStats = (team, won, gf, ga) => {
+          team.matches = (team.matches || 0) + 1;
+          if (won) team.wins = (team.wins || 0) + 1;
+          team.goalsFor = (team.goalsFor || 0) + gf;
+          team.goalsAgainst = (team.goalsAgainst || 0) + ga;
+          team.playerIds.forEach(pid => {
+            const p = getPlayer(pid);
+            if (p) {
+              p.matches += 1;
+              if (won) p.wins += 1;
+              p.goalsConceded = (p.goalsConceded || 0) + ga;
+            }
+          });
+        };
+
+        let winnerName = 'Empate';
+        if (winnerSide === 'A') {
+          winnerName = teamA.name;
+          updateTeamStats(teamA, true, state.arena.scoreA, state.arena.scoreB);
+          updateTeamStats(teamB, false, state.arena.scoreB, state.arena.scoreA);
+        } else if (winnerSide === 'B') {
+          winnerName = teamB.name;
+          updateTeamStats(teamA, false, state.arena.scoreA, state.arena.scoreB);
+          updateTeamStats(teamB, true, state.arena.scoreB, state.arena.scoreA);
+        } else {
+          updateTeamStats(teamA, false, state.arena.scoreA, state.arena.scoreB);
+          updateTeamStats(teamB, false, state.arena.scoreB, state.arena.scoreA);
+        }
+
+        const now = new Date();
+        const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        state.history.unshift({
+          id: uid(),
+          matchNumber: state.arena.matchNumber,
+          teamAName: teamA.name,
+          teamBName: teamB.name,
+          scoreA: state.arena.scoreA,
+          scoreB: state.arena.scoreB,
+          penA: penaltySummary ? penaltySummary.scoreA : null,
+          penB: penaltySummary ? penaltySummary.scoreB : null,
+          winnerName,
+          modality: state.settings.modality,
+          time: timeStr
+        });
+
+        const queue = state.arena.queueTeamIds.slice();
+        let nextAId = teamA.id;
+        let nextBId = teamB.id;
+        let newKingId = state.arena.kingTeamId;
+
+        if (queue.length > 0) {
+          if (winnerSide === 'A') {
+            teamA.streak = (teamA.streak || 0) + 1;
+            teamB.streak = 0;
+            newKingId = teamA.id;
+            queue.push(teamB.id);
+            nextBId = queue.shift();
+          } else if (winnerSide === 'B') {
+            teamB.streak = (teamB.streak || 0) + 1;
+            teamA.streak = 0;
+            newKingId = teamB.id;
+            queue.push(teamA.id);
+            nextAId = nextBId;
+            nextBId = queue.shift();
+          } else {
+            const rule = state.settings.drawRule;
+            if (rule === 'king_stays') {
+              const kingIsB = state.arena.kingTeamId === teamB.id;
+              if (kingIsB) {
+                teamA.streak = 0;
+                queue.push(teamA.id);
+                nextAId = teamB.id;
+                nextBId = queue.shift();
+                newKingId = teamB.id;
+              } else {
+                teamB.streak = 0;
+                queue.push(teamB.id);
+                nextAId = teamA.id;
+                nextBId = queue.shift();
+                newKingId = teamA.id;
+              }
+            } else if (rule === 'challenger_stays') {
+              const kingIsB = state.arena.kingTeamId === teamB.id;
+              if (kingIsB) {
+                teamB.streak = 0;
+                queue.push(teamB.id);
+                nextAId = teamA.id;
+                nextBId = queue.shift();
+                newKingId = teamA.id;
+              } else {
+                teamA.streak = 0;
+                queue.push(teamA.id);
+                nextAId = teamB.id;
+                nextBId = queue.shift();
+                newKingId = teamB.id;
+              }
+            } else {
+              teamA.streak = 0;
+              teamB.streak = 0;
+              queue.push(teamA.id, teamB.id);
+              nextAId = queue.shift();
+              nextBId = queue.shift();
+              newKingId = nextAId;
+            }
+          }
+        } else {
+          if (winnerSide === 'A') {
+            teamA.streak = (teamA.streak || 0) + 1;
+            teamB.streak = 0;
+            newKingId = teamA.id;
+          } else if (winnerSide === 'B') {
+            teamB.streak = (teamB.streak || 0) + 1;
+            teamA.streak = 0;
+            newKingId = teamB.id;
+          } else {
+            teamA.streak = 0;
+            teamB.streak = 0;
+          }
+        }
+
+        state.arena.teamAId = nextAId;
+        state.arena.teamBId = nextBId;
+        state.arena.queueTeamIds = queue;
+        state.arena.kingTeamId = newKingId;
+        state.arena.scoreA = 0;
+        state.arena.scoreB = 0;
+        state.arena.events = [];
+        state.arena.secondsLeft = state.settings.matchMinutes * 60;
+        state.arena.matchNumber += 1;
+        state.summaryStatsReady = true;
+
+        saveState();
+        render();
+        showToast('Partida encerrada! Próximo confronto pronto.', 'success');
+      }
+
+      function openPenaltyModal() {
+        if (state.role !== 'admin') return;
+        const teamA = getTeam(state.arena.teamAId);
+        const teamB = getTeam(state.arena.teamBId);
+        if (!teamA || !teamB) return;
+
+        const baseKicks = Math.max(1, Math.min(11, Number(state.settings.penaltyKicksCount) || 3));
+        const playersA = teamA.playerIds.map(getPlayer).filter(Boolean);
+        const playersB = teamB.playerIds.map(getPlayer).filter(Boolean);
+
+        const kicksA = [];
+        const kicksB = [];
+        for (let i = 0; i < baseKicks; i++) {
+          kicksA.push({ playerId: playersA[i % Math.max(1, playersA.length)]?.id || '', result: null });
+          kicksB.push({ playerId: playersB[i % Math.max(1, playersB.length)]?.id || '', result: null });
+        }
+
+        const modalRoot = document.getElementById('modal-root');
+
+        function calcWinner() {
+          const scoreA = kicksA.filter(k => k.result === 'goal').length;
+          const scoreB = kicksB.filter(k => k.result === 'goal').length;
+          const takenA = kicksA.filter(k => k.result !== null).length;
+          const takenB = kicksB.filter(k => k.result !== null).length;
+          const total = kicksA.length;
+
+          if (total <= baseKicks) {
+            const remA = baseKicks - takenA;
+            const remB = baseKicks - takenB;
+            if (scoreA > scoreB + remB) return 'A';
+            if (scoreB > scoreA + remA) return 'B';
+            if (takenA === baseKicks && takenB === baseKicks && scoreA !== scoreB) {
+              return scoreA > scoreB ? 'A' : 'B';
+            }
+            return null;
+          } else {
+            if (takenA === total && takenB === total && scoreA !== scoreB) {
+              return scoreA > scoreB ? 'A' : 'B';
+            }
+            return null;
+          }
+        }
+
+        function renderPenaltyModal() {
+          const scoreA = kicksA.filter(k => k.result === 'goal').length;
+          const scoreB = kicksB.filter(k => k.result === 'goal').length;
+          const allInitialTaken = kicksA.slice(0, baseKicks).every(k => k.result !== null) &&
+                                  kicksB.slice(0, baseKicks).every(k => k.result !== null);
+          const allCurrentTaken = kicksA.every(k => k.result !== null) && kicksB.every(k => k.result !== null);
+          const winner = calcWinner();
+          const isTiedSuddenDeath = allCurrentTaken && scoreA === scoreB;
+
+          const renderKickList = (kicks, players, side) => kicks.map((k, idx) => `
+            <div class="card-sub flex-between" style="padding:8px 10px; gap:8px;">
+              <div class="flex-row" style="flex:1; min-width:0;">
+                <span class="muted" style="font-family:monospace; width:22px;">#${idx + 1}</span>
+                <select data-pen-player="${side}:${idx}" class="select" style="padding:5px 8px; font-size:12px;">
+                  ${players.map(p => `<option value="${p.id}" ${p.id === k.playerId ? 'selected' : ''}>${escapeHtml(p.name.split(' ')[0])}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex-row" style="gap:4px;">
+                <button type="button" data-pen-set="${side}:${idx}:goal" class="btn btn-sm ${k.result === 'goal' ? 'btn-emerald' : 'btn-slate'}">⚽ Gol</button>
+                <button type="button" data-pen-set="${side}:${idx}:miss" class="btn btn-sm ${k.result === 'miss' ? 'btn-rose-soft' : 'btn-slate'}">❌ Errou</button>
+              </div>
+            </div>
+          `).join('');
+
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="pen-backdrop">
+              <div class="modal-box wide">
+                <div class="flex-between" style="margin-bottom:12px;">
+                  <div>
+                    <h3 class="section-title" style="font-size:16px;">⚽ Disputa de Pênaltis</h3>
+                    <p class="muted" style="margin:3px 0 0;">Série configurada: ${baseKicks} batedor(es) por time${kicksA.length > baseKicks ? ' • Morte Súbita' : ''}</p>
+                  </div>
+                  <button type="button" id="close-pen-modal" class="muted">${ICONS.x}</button>
+                </div>
+
+                <div class="card-sub" style="display:flex; align-items:center; justify-content:center; gap:24px; margin-bottom:16px;">
+                  <div style="text-align:center;">
+                    <span style="font-size:12px; font-weight:700; color:${getTeamColor(teamA).text}">${escapeHtml(teamA.name)}</span>
+                    <p style="font-size:30px; font-weight:900; margin:2px 0 0;">${scoreA}</p>
+                  </div>
+                  <span style="font-size:18px; font-weight:700; color:var(--text-dim);">×</span>
+                  <div style="text-align:center;">
+                    <span style="font-size:12px; font-weight:700; color:${getTeamColor(teamB).text}">${escapeHtml(teamB.name)}</span>
+                    <p style="font-size:30px; font-weight:900; margin:2px 0 0;">${scoreB}</p>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:16px;">
+                  <div class="stack" style="gap:8px;">
+                    <h4 style="margin:0; font-size:12px; text-transform:uppercase; color:${getTeamColor(teamA).text};">${escapeHtml(teamA.name)}</h4>
+                    ${renderKickList(kicksA, playersA, 'A')}
+                  </div>
+                  <div class="stack" style="gap:8px;">
+                    <h4 style="margin:0; font-size:12px; text-transform:uppercase; color:${getTeamColor(teamB).text};">${escapeHtml(teamB.name)}</h4>
+                    ${renderKickList(kicksB, playersB, 'B')}
+                  </div>
+                </div>
+
+                <div class="divider flex-between">
+                  <button type="button" id="cancel-pen-modal" class="btn btn-slate">Cancelar</button>
+                  <div class="flex-row">
+                    ${isTiedSuddenDeath ? `
+                      <button type="button" id="add-sudden-death" class="btn btn-sky">+1 Cobrança (Alternadas)</button>
+                    ` : ''}
+                    ${winner ? `
+                      <button type="button" id="confirm-pen-winner" class="btn btn-emerald">
+                        ${ICONS.trophy} Confirmar ${escapeHtml(winner === 'A' ? teamA.name : teamB.name)} & Rodar Fila
+                      </button>
+                    ` : (!allInitialTaken ? '<span class="muted">Registre as cobranças acima</span>' : '')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const close = () => { modalRoot.innerHTML = ''; };
+          document.getElementById('close-pen-modal').addEventListener('click', close);
+          document.getElementById('cancel-pen-modal').addEventListener('click', close);
+          document.getElementById('pen-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'pen-backdrop') close();
+          });
+
+          document.querySelectorAll('[data-pen-player]').forEach(sel => {
+            sel.addEventListener('change', () => {
+              const [side, idx] = sel.getAttribute('data-pen-player').split(':');
+              const arr = side === 'A' ? kicksA : kicksB;
+              arr[Number(idx)].playerId = sel.value;
+            });
+          });
+
+          document.querySelectorAll('[data-pen-set]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const [side, idxStr, res] = btn.getAttribute('data-pen-set').split(':');
+              const arr = side === 'A' ? kicksA : kicksB;
+              const idx = Number(idxStr);
+              arr[idx].result = arr[idx].result === res ? null : res;
+              renderPenaltyModal();
+            });
+          });
+
+          const addSdBtn = document.getElementById('add-sudden-death');
+          if (addSdBtn) {
+            addSdBtn.addEventListener('click', () => {
+              const nextIdx = kicksA.length;
+              kicksA.push({ playerId: playersA[nextIdx % Math.max(1, playersA.length)]?.id || '', result: null });
+              kicksB.push({ playerId: playersB[nextIdx % Math.max(1, playersB.length)]?.id || '', result: null });
+              renderPenaltyModal();
+            });
+          }
+
+          const confirmBtn = document.getElementById('confirm-pen-winner');
+          if (confirmBtn) {
+            confirmBtn.addEventListener('click', () => {
+              const w = calcWinner();
+              if (!w) return;
+              close();
+              launchConfetti();
+              finishMatch(w, { scoreA, scoreB });
+            });
+          }
+        }
+
+        renderPenaltyModal();
+      }
+
+      function applyModality(modId) {
+        const mod = MODALITIES[modId];
+        if (!mod) return;
+        state.settings.modality = mod.id;
+        state.settings.playersPerTeam = mod.playersPerTeam;
+        state.settings.matchMinutes = mod.matchMinutes;
+        state.settings.goalLimit = mod.goalLimit;
+        state.arena.secondsLeft = mod.matchMinutes * 60;
+        saveState();
+        render();
+        showToast(`Modalidade alterada para ${mod.label}!`, 'info');
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function drawTeams() {
+        const confirmed = state.players.filter(p => p.confirmed);
+        const perTeam = Math.max(2, Number(state.settings.playersPerTeam) || 5);
+        if (confirmed.length < perTeam * 2) {
+          showToast(`Precisa de pelo menos ${perTeam * 2} jogadores confirmados para ${perTeam} por time.`, 'warn');
+          return;
+        }
+
+        const numTeams = Math.floor(confirmed.length / perTeam);
+        const maxTeams = Math.min(numTeams, TEAM_COLORS.length);
+        const teams = [];
+        for (let i = 0; i < maxTeams; i++) {
+          teams.push({
+            id: 't_' + (i + 1) + '_' + Date.now().toString(36).slice(-3),
+            name: TEAM_COLORS[i].name,
+            colorIdx: i,
+            playerIds: [],
+            streak: 0,
+            wins: 0,
+            matches: 0,
+            goalsFor: 0,
+            goalsAgainst: 0
+          });
+        }
+
+        const goalkeepers = shuffleArray(confirmed.filter(p => p.pos === 'Goleiro'));
+        const fieldPlayers = shuffleArray(confirmed.filter(p => p.pos !== 'Goleiro'));
+
+        if (state.settings.drawMode === 'balanced') {
+          goalkeepers.sort((a, b) => b.skill - a.skill);
+          fieldPlayers.sort((a, b) => b.skill - a.skill);
+        }
+
+        const extraGoalkeepers = [];
+        goalkeepers.forEach((gk, idx) => {
+          if (idx < maxTeams) teams[idx].playerIds.push(gk.id);
+          else extraGoalkeepers.push(gk);
+        });
+
+        const pool = fieldPlayers.concat(extraGoalkeepers);
+        for (const player of pool) {
+          const eligible = teams.filter(t => t.playerIds.length < perTeam);
+          if (eligible.length === 0) break;
+          eligible.sort((a, b) => {
+            if (a.playerIds.length !== b.playerIds.length) return a.playerIds.length - b.playerIds.length;
+            if (state.settings.drawMode === 'balanced') {
+              const sumA = a.playerIds.reduce((acc, id) => acc + (getPlayer(id)?.skill || 3), 0);
+              const sumB = b.playerIds.reduce((acc, id) => acc + (getPlayer(id)?.skill || 3), 0);
+              return sumA - sumB;
+            }
+            return 0;
+          });
+          eligible[0].playerIds.push(player.id);
+        }
+
+        const assignedIds = new Set(teams.flatMap(t => t.playerIds));
+        state.reserves = confirmed.filter(p => !assignedIds.has(p.id)).map(p => p.id);
+        state.teams = teams;
+
+        state.arena.teamAId = teams[0]?.id || null;
+        state.arena.teamBId = teams[1]?.id || null;
+        state.arena.queueTeamIds = teams.slice(2).map(t => t.id);
+        state.arena.kingTeamId = teams[0]?.id || null;
+        state.arena.scoreA = 0;
+        state.arena.scoreB = 0;
+        state.arena.events = [];
+        stopTimer();
+        state.arena.secondsLeft = state.settings.matchMinutes * 60;
+
+        saveState();
+        render();
+        showToast(`${teams.length} times sorteados e carregados na Arena!`, 'success');
+      }
+
+      function importPlayerList(rawText) {
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let added = 0;
+        lines.forEach(line => {
+          let clean = line
+            .replace(/^[\d]+[.)\-\s]+/, '')
+            .replace(/^[-•*]+\s*/, '')
+            .trim();
+          if (!clean) return;
+          const isGk = /\((gk|gol|goleiro|g)\)|\bgoleiro\b|\bgk\b/i.test(clean);
+          clean = clean.replace(/\((gk|gol|goleiro|g)\)/gi, '').trim();
+          if (!clean) return;
+
+          const exists = state.players.some(p => p.name.toLowerCase() === clean.toLowerCase());
+          if (!exists) {
+            state.players.push({
+              id: uid(),
+              name: clean,
+              pos: isGk ? 'Goleiro' : 'Linha',
+              skill: 3,
+              confirmed: true,
+              goals: 0,
+              assists: 0,
+              wins: 0,
+              matches: 0
+            });
+            added += 1;
+          }
+        });
+        saveState();
+        render();
+        if (added > 0) showToast(`${added} jogador(es) adicionado(s) à lista!`, 'success');
+        else showToast('Nenhum jogador novo encontrado na lista.', 'warn');
+      }
+
+      function buildTeamsWhatsAppText() {
+        const mod = MODALITIES[state.settings.modality] || MODALITIES.quadra;
+        const lines = [];
+        lines.push(`⚽ *SORTEIO DOS TIMES — ${state.settings.title}*`);
+        lines.push(`📍 ${state.settings.location} | ${state.settings.dayTime}`);
+        lines.push(`🏟️ ${mod.label} (${state.settings.playersPerTeam}x${state.settings.playersPerTeam})`);
+        lines.push('');
+
+        state.teams.forEach((team, idx) => {
+          const roleLabel = idx === 0 ? ' (Em Campo)' : idx === 1 ? ' (Em Campo)' : ` (Fila #${idx - 1})`;
+          lines.push(`*${team.name}${roleLabel}:*`);
+          team.playerIds.forEach(pid => {
+            const p = getPlayer(pid);
+            if (p) lines.push(`• ${p.name}${p.pos === 'Goleiro' ? ' 🧤' : ''}`);
+          });
+          lines.push('');
+        });
+
+        if (state.reserves.length > 0) {
+          lines.push('*Reservas / Próximos:*');
+          state.reserves.forEach(pid => {
+            const p = getPlayer(pid);
+            if (p) lines.push(`• ${p.name}`);
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function sendTeamsWhatsApp() {
+        if (!state.teams || state.teams.length === 0) {
+          showToast('Sorteie os times primeiro para compartilhar.', 'warn');
+          return;
+        }
+        const text = buildTeamsWhatsAppText();
+        const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+        try {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (e) {}
+        copyTextToClipboard(text, 'Times do sorteio copiados! Abrindo WhatsApp...');
+      }
+
+      function computeDayHighlights() {
+        const playedTeams = (state.teams || []).filter(t => (t.matches || 0) > 0);
+        const championTeam = playedTeams.slice().sort((a, b) => {
+          if ((b.wins || 0) !== (a.wins || 0)) return (b.wins || 0) - (a.wins || 0);
+          const diffA = (a.goalsFor || 0) - (a.goalsAgainst || 0);
+          const diffB = (b.goalsFor || 0) - (b.goalsAgainst || 0);
+          if (diffB !== diffA) return diffB - diffA;
+          return (b.streak || 0) - (a.streak || 0);
+        })[0] || null;
+
+        const bestDefenseTeam = playedTeams.slice().sort((a, b) => {
+          const avgA = (a.goalsAgainst || 0) / Math.max(1, a.matches || 1);
+          const avgB = (b.goalsAgainst || 0) / Math.max(1, b.matches || 1);
+          if (avgA !== avgB) return avgA - avgB;
+          if ((a.goalsAgainst || 0) !== (b.goalsAgainst || 0)) return (a.goalsAgainst || 0) - (b.goalsAgainst || 0);
+          return (b.wins || 0) - (a.wins || 0);
+        })[0] || null;
+
+        const topScorer = state.players.slice().sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists) || (b.wins - a.wins))[0] || null;
+        const topAssister = state.players.slice().sort((a, b) => (b.assists - a.assists) || (b.goals - a.goals) || (b.wins - a.wins))[0] || null;
+
+        const gks = state.players.filter(p => p.pos === 'Goleiro' && p.matches > 0);
+        const bestGk = gks.slice().sort((a, b) => {
+          const avgA = (a.goalsConceded || 0) / Math.max(1, a.matches);
+          const avgB = (b.goalsConceded || 0) / Math.max(1, b.matches);
+          if (avgA !== avgB) return avgA - avgB;
+          if ((a.goalsConceded || 0) !== (b.goalsConceded || 0)) return (a.goalsConceded || 0) - (b.goalsConceded || 0);
+          return b.wins - a.wins;
+        })[0] || null;
+
+        return { championTeam, bestDefenseTeam, topScorer, topAssister, bestGk };
+      }
+
+      function formatHighlightsLines(h) {
+        const lines = [];
+        lines.push(`🏆 *Time Campeão do Dia:* ${h.championTeam ? h.championTeam.name + ' (' + (h.championTeam.wins || 0) + 'V)' : 'A definir'}`);
+        lines.push(`⚽ *Artilheiro:* ${h.topScorer && h.topScorer.goals > 0 ? h.topScorer.name + ' (' + h.topScorer.goals + ' gols)' : 'A definir'}`);
+        lines.push(`👟 *Assistente (Garçom):* ${h.topAssister && h.topAssister.assists > 0 ? h.topAssister.name + ' (' + h.topAssister.assists + ' assist.)' : 'A definir'}`);
+        lines.push(`🛡️ *Melhor Defesa:* ${h.bestDefenseTeam ? h.bestDefenseTeam.name + ' (' + (h.bestDefenseTeam.goalsAgainst || 0) + ' gols sofridos)' : 'A definir'}`);
+        lines.push(`🧤 *Melhor Goleiro:* ${h.bestGk ? h.bestGk.name + ' (' + (h.bestGk.goalsConceded || 0) + ' GS em ' + h.bestGk.matches + 'J)' : 'A definir'}`);
+        return lines;
+      }
+
+      function buildRankingWhatsAppText() {
+        const mod = MODALITIES[state.settings.modality] || MODALITIES.quadra;
+        const lines = [];
+        lines.push(`📊 *RANKING GERAL & RESUMO DO DIA — ${state.settings.title}*`);
+        lines.push(`📍 ${state.settings.location} | ${state.settings.dayTime}`);
+        lines.push(`🏟️ ${mod.label} (${state.settings.playersPerTeam}x${state.settings.playersPerTeam})`);
+        lines.push('');
+
+        if (!state.summaryStatsReady) {
+          lines.push('⏳ *Resumo e Ranking Geral:* disponíveis automaticamente após o término da 1ª partida.');
+          return lines.join('\n');
+        }
+
+        const h = computeDayHighlights();
+        lines.push(...formatHighlightsLines(h));
+        lines.push('');
+        lines.push('🏅 *Ranking Geral (Gols / Assist. / Vitórias / Jogos):*');
+        const sorted = state.players.slice().sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists) || (b.wins - a.wins));
+        sorted.forEach((p, idx) => {
+          lines.push(`${idx + 1}. ${p.name} — ${p.goals}G | ${p.assists}A | ${p.wins}V | ${p.matches}J`);
+        });
+        return lines.join('\n');
+      }
+
+      function sendRankingWhatsApp() {
+        if (state.role !== 'admin') return;
+        const text = buildRankingWhatsAppText();
+        const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+        try {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (e) {}
+        copyTextToClipboard(text, 'Ranking Geral copiado! Abrindo WhatsApp...');
+      }
+
+      function buildWhatsAppSummaryText() {
+        const mod = MODALITIES[state.settings.modality] || MODALITIES.quadra;
+        const lines = [];
+        lines.push(`⚽ *${state.settings.title}*`);
+        lines.push(`📍 ${state.settings.location} | ${state.settings.dayTime}`);
+        lines.push(`🏟️ ${mod.label} (${state.settings.playersPerTeam}x${state.settings.playersPerTeam})`);
+        lines.push('');
+
+        if (!state.summaryStatsReady) {
+          const teamA = getTeam(state.arena.teamAId);
+          const teamB = getTeam(state.arena.teamBId);
+          if (teamA && teamB) {
+            lines.push(`🔥 *1º Jogo:* ${teamA.name} x ${teamB.name}`);
+          }
+          if (state.arena.queueTeamIds.length > 0) {
+            const qNames = state.arena.queueTeamIds.map(id => getTeam(id)?.name).filter(Boolean).join(' → ');
+            lines.push(`⏳ *Na Fila:* ${qNames}`);
+          }
+          lines.push('');
+          lines.push('📊 *Estatísticas:* disponíveis após o término da 1ª partida.');
+          return lines.join('\n');
+        }
+
+        const teamA = getTeam(state.arena.teamAId);
+        const teamB = getTeam(state.arena.teamBId);
+        if (teamA && teamB) {
+          lines.push(`🔥 *Em Campo:* ${teamA.name} ${state.arena.scoreA} x ${state.arena.scoreB} ${teamB.name}`);
+        }
+        if (state.arena.queueTeamIds.length > 0) {
+          const qNames = state.arena.queueTeamIds.map(id => getTeam(id)?.name).filter(Boolean).join(' → ');
+          lines.push(`⏳ *Próximos:* ${qNames}`);
+        }
+        if (state.history.length > 0) {
+          const last = state.history[0];
+          const penInfo = typeof last.penA === 'number' ? ` (${last.penA}×${last.penB} pên.)` : '';
+          lines.push(`📌 *Último Jogo:* ${last.teamAName} ${last.scoreA}×${last.scoreB} ${last.teamBName}${penInfo} — Venceu: ${last.winnerName}`);
+        }
+        lines.push('');
+        lines.push(...formatHighlightsLines(computeDayHighlights()));
+        lines.push('');
+        lines.push('🏆 *Artilharia & Assistências:*');
+        const topScorers = state.players
+          .slice()
+          .sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists) || (b.wins - a.wins))
+          .slice(0, 6)
+          .filter(p => p.goals > 0 || p.assists > 0 || p.wins > 0);
+        if (topScorers.length === 0) {
+          lines.push('Nenhum gol marcado ainda.');
+        } else {
+          topScorers.forEach((p, idx) => {
+            lines.push(`${idx + 1}. ${p.name} — ${p.goals}G / ${p.assists}A / ${p.wins}V`);
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function sendWhatsAppGroup() {
+        if (state.role !== 'admin') return;
+        const text = buildWhatsAppSummaryText();
+        const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+        try {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (e) {}
+        copyTextToClipboard(text, state.summaryStatsReady ? 'Resumo atualizado copiado! Abrindo WhatsApp...' : 'Resumo inicial copiado (estatísticas liberam após a 1ª partida)!');
+      }
+
+      function generatePlayerShareLink() {
+        try {
+          const snapshot = JSON.parse(JSON.stringify(state));
+          snapshot.role = 'player';
+          snapshot.activeTab = 'arena';
+          snapshot.adminUnlocked = false;
+          snapshot.playerLinkLocked = true;
+          snapshot.arena.timerRunning = false;
+          const jsonStr = JSON.stringify(snapshot);
+          const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+          const base = window.location.href.split('#')[0];
+          return base + '#jogador=' + encodeURIComponent(b64);
+        } catch (e) {
+          return window.location.href.split('#')[0] + '#jogador';
+        }
+      }
+
+      function copyPlayerLink() {
+        if (state.role !== 'admin') return;
+        const link = generatePlayerShareLink();
+        const msg = `⚽ *${state.settings.title}*\n📍 ${state.settings.location} | ${state.settings.dayTime}\n\nAcesse sua *Área do Jogador* (placar ao vivo, fila, inscrição e ranking):\n${link}`;
+        const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+        try {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (e) {}
+        copyTextToClipboard(msg, 'Link do Jogador copiado! Abrindo WhatsApp...');
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg, 'success');
+          }).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (e) {
+          showToast('Não foi possível copiar automaticamente.', 'error');
+        }
+        ta.remove();
+      }
+
+      function switchRole(targetRole) {
+        if (targetRole === 'admin') {
+          if (state.adminPinEnabled && !state.adminUnlocked) {
+            openPinModal();
+            return;
+          }
+        }
+        state.role = targetRole;
+        if (targetRole === 'player' && (state.activeTab === 'draw' || state.activeTab === 'settings')) {
+          state.activeTab = 'arena';
+        }
+        saveState();
+        render();
+      }
+
+      function openPinModal() {
+        const modalRoot = document.getElementById('modal-root');
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="pin-backdrop">
+            <div class="modal-box" style="max-width:360px;">
+              <div class="flex-between" style="margin-bottom:12px;">
+                <h3 class="section-title">${ICONS.lock} Acesso Restrito — ADM</h3>
+                <button type="button" id="close-pin-modal" class="muted">${ICONS.x}</button>
+              </div>
+              <p class="muted" style="margin:0 0 12px;">
+                ${!state.adminPinChanged ? 'Primeiro acesso? Use a senha padrão <strong style="color:#fbbf24;">1234</strong> e depois personalize seu nome e senha em Configurações.' : 'Digite a senha do ADM para gerenciar times, gols e configurações.'}
+              </p>
+              <form id="pin-form" class="stack" style="gap:10px;">
+                <input type="password" id="pin-input" placeholder="Senha do ADM" maxlength="20" class="input" />
+                <button type="submit" class="btn btn-amber w-full">Entrar como ADM</button>
+              </form>
+            </div>
+          </div>
+        `;
+        const close = () => { modalRoot.innerHTML = ''; };
+        document.getElementById('close-pin-modal').addEventListener('click', close);
+        document.getElementById('pin-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'pin-backdrop') close();
+        });
+        document.getElementById('pin-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('pin-input').value;
+          if (val === state.adminPin) {
+            state.adminUnlocked = true;
+            state.role = 'admin';
+            close();
+            saveState();
+            render();
+            showToast(`Bem-vindo, ${state.adminName || 'ADM'}!`, 'success');
+          } else {
+            showToast('Senha incorreta.', 'error');
+          }
+        });
+      }
+
+      let autoSyncTimer = null;
+
+      function exportSyncCode() {
+        const payload = JSON.parse(JSON.stringify(state));
+        payload.adminUnlocked = false;
+        payload.arena.timerRunning = false;
+        return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      }
+
+      function applyImportedState(incoming, sourceLabel) {
+        if (!incoming || !incoming.settings || !Array.isArray(incoming.players)) {
+          showToast('Código ou arquivo inválido.', 'error');
+          return false;
+        }
+        const keepRole = state.role;
+        const keepUnlocked = state.adminUnlocked;
+        const keepSync = state.sync;
+        state = incoming;
+        state.role = keepRole;
+        state.adminUnlocked = keepUnlocked;
+        state.arena.timerRunning = false;
+        if (!state.sync) state.sync = keepSync;
+        const now = new Date();
+        state.sync.lastSyncAt = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        state.sync.lastSyncStatus = sourceLabel;
+        saveState();
+        render();
+        showToast('Dados sincronizados com sucesso!', 'success');
+        return true;
+      }
+
+      async function pushCloudSync() {
+        const url = (state.sync.cloudUrl || '').trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('Informe uma URL HTTPS válida para sincronização online.', 'warn');
+          return;
+        }
+        try {
+          const payload = JSON.parse(JSON.stringify(state));
+          payload.adminUnlocked = false;
+          payload.arena.timerRunning = false;
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const now = new Date();
+          state.sync.lastSyncAt = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          state.sync.lastSyncStatus = 'Enviado online às ' + state.sync.lastSyncAt;
+          saveState(true);
+          render();
+          showToast('Dados enviados para a nuvem!', 'success');
+        } catch (err) {
+          state.sync.lastSyncStatus = 'Erro ao enviar (' + (err.message || 'rede') + ')';
+          showToast('Falha ao enviar para a URL informada.', 'error');
+        }
+      }
+
+      async function pullCloudSync() {
+        const url = (state.sync.cloudUrl || '').trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('Informe uma URL HTTPS válida para buscar dados online.', 'warn');
+          return;
+        }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          applyImportedState(data, 'Atualizado online');
+        } catch (err) {
+          state.sync.lastSyncStatus = 'Erro ao buscar (' + (err.message || 'rede') + ')';
+          showToast('Não foi possível buscar dados da URL informada.', 'error');
+        }
+      }
+
+      function configureAutoSync() {
+        if (autoSyncTimer) {
+          clearInterval(autoSyncTimer);
+          autoSyncTimer = null;
+        }
+        if (state.operationMode === 'online' && state.sync.autoSync && state.sync.cloudUrl) {
+          autoSyncTimer = setInterval(() => {
+            if (state.role === 'admin') pushCloudSync();
+            else pullCloudSync();
+          }, 10000);
+        }
+      }
+
+      function openSyncModal() {
+        if (state.role !== 'admin') return;
+        const modalRoot = document.getElementById('modal-root');
+        const isOnline = state.operationMode === 'online';
+        const syncCode = exportSyncCode();
+
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="sync-backdrop">
+            <div class="modal-box wide">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <div>
+                  <h3 class="section-title" style="font-size:16px;">${ICONS.sync} Sincronização (Offline & Online)</h3>
+                  <p class="muted" style="margin:3px 0 0;">Status: <strong>${escapeHtml(state.sync.lastSyncStatus || 'Local')}</strong>${state.sync.lastSyncAt ? ' • ' + state.sync.lastSyncAt : ''}</p>
+                </div>
+                <button type="button" id="close-sync-modal" class="muted">${ICONS.x}</button>
+              </div>
+
+              <div class="stack" style="gap:14px;">
+                <div class="card-sub flex-between">
+                  <div>
+                    <strong style="font-size:13px;">Modo de Operação</strong>
+                    <p class="muted" style="margin:2px 0 0;">Funciona 100% offline no aparelho ou online com sincronização.</p>
+                  </div>
+                  <div class="role-switch">
+                    <button type="button" id="sync-mode-offline" class="role-btn ${!isOnline ? 'active-player' : ''}">Offline</button>
+                    <button type="button" id="sync-mode-online" class="role-btn ${isOnline ? 'active-admin' : ''}">Online</button>
+                  </div>
+                </div>
+
+                <div class="card-sub stack" style="gap:10px;">
+                  <strong style="font-size:13px;">Sincronização Rápida por Código ou Arquivo (Offline / WhatsApp)</strong>
+                  <div class="flex-row">
+                    <button type="button" id="copy-sync-code" class="btn btn-emerald btn-sm">Copiar Código de Sincronização</button>
+                    <button type="button" id="download-json-backup" class="btn btn-slate btn-sm">Baixar Backup (.json)</button>
+                    <label class="btn btn-sky btn-sm" style="cursor:pointer;">
+                      Importar Backup (.json)
+                      <input type="file" id="upload-json-backup" accept=".json,application/json" style="display:none;" />
+                    </label>
+                  </div>
+                  <div class="flex-row">
+                    <input type="text" id="import-sync-code-input" placeholder="Cole aqui o código de sincronização recebido..." class="input" style="flex:1;" />
+                    <button type="button" id="apply-sync-code-btn" class="btn btn-amber btn-sm">Aplicar</button>
+                  </div>
+                </div>
+
+                <div class="card-sub stack" style="gap:10px; ${!isOnline ? 'opacity:0.75;' : ''}">
+                  <div class="flex-between">
+                    <strong style="font-size:13px;">Sincronização Online na Nuvem (Opcional)</strong>
+                    <span class="pill ${isOnline ? 'pill-online' : ''}">${isOnline ? 'Modo Online Ativo' : 'Ative o modo Online acima'}</span>
+                  </div>
+                  <p class="muted" style="margin:0;">Conecte uma URL REST HTTPS (ex: Firebase Realtime Database <code>https://.../sala.json</code>) para enviar e receber placares entre celulares.</p>
+                  <div class="grid-2" style="gap:10px;">
+                    <div>
+                      <label class="label">Código da Sala</label>
+                      <input type="text" id="sync-room-code" value="${escapeHtml(state.sync.roomCode || 'PELADA-01')}" class="input" />
+                    </div>
+                    <div>
+                      <label class="label">URL HTTPS de Sincronização</label>
+                      <input type="url" id="sync-cloud-url" value="${escapeHtml(state.sync.cloudUrl || '')}" placeholder="https://seu-banco.firebaseio.com/pelada.json" class="input" />
+                    </div>
+                  </div>
+                  <div class="flex-between">
+                    <label class="flex-row muted" style="cursor:pointer;">
+                      <input type="checkbox" id="sync-auto-check" ${state.sync.autoSync ? 'checked' : ''} />
+                      Auto-sincronizar a cada 10s
+                    </label>
+                    <div class="flex-row">
+                      <button type="button" id="btn-pull-cloud" class="btn btn-sky btn-sm">Buscar Agora (Pull)</button>
+                      <button type="button" id="btn-push-cloud" class="btn btn-emerald btn-sm">Enviar Agora (Push)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const close = () => { modalRoot.innerHTML = ''; };
+        document.getElementById('close-sync-modal').addEventListener('click', close);
+        document.getElementById('sync-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'sync-backdrop') close();
+        });
+
+        document.getElementById('sync-mode-offline').addEventListener('click', () => {
+          state.operationMode = 'offline';
+          configureAutoSync();
+          saveState();
+          render();
+          openSyncModal();
+        });
+        document.getElementById('sync-mode-online').addEventListener('click', () => {
+          state.operationMode = 'online';
+          configureAutoSync();
+          saveState();
+          render();
+          openSyncModal();
+        });
+
+        document.getElementById('copy-sync-code').addEventListener('click', () => {
+          copyTextToClipboard(syncCode, 'Código de sincronização copiado!');
+        });
+
+        document.getElementById('download-json-backup').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'pelada-backup.json';
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast('Backup .json baixado!', 'success');
+        });
+
+        document.getElementById('upload-json-backup').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (applyImportedState(parsed, 'Importado via JSON')) close();
+            } catch (err) {
+              showToast('Arquivo JSON inválido.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('apply-sync-code-btn').addEventListener('click', () => {
+          const raw = document.getElementById('import-sync-code-input').value.trim();
+          if (!raw) return;
+          try {
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            if (applyImportedState(parsed, 'Sincronizado por código')) close();
+          } catch (err) {
+            showToast('Código inválido ou corrompido.', 'error');
+          }
+        });
+
+        const saveCloudInputs = () => {
+          state.sync.roomCode = document.getElementById('sync-room-code').value.trim() || 'PELADA-01';
+          state.sync.cloudUrl = document.getElementById('sync-cloud-url').value.trim();
+          state.sync.autoSync = document.getElementById('sync-auto-check').checked;
+          configureAutoSync();
+          saveState(true);
+        };
+
+        document.getElementById('sync-room-code').addEventListener('change', saveCloudInputs);
+        document.getElementById('sync-cloud-url').addEventListener('change', saveCloudInputs);
+        document.getElementById('sync-auto-check').addEventListener('change', saveCloudInputs);
+
+        document.getElementById('btn-push-cloud').addEventListener('click', () => {
+          saveCloudInputs();
+          pushCloudSync();
+        });
+        document.getElementById('btn-pull-cloud').addEventListener('click', () => {
+          saveCloudInputs();
+          pullCloudSync();
+        });
+      }
+
+      function renderHeader() {
+        const mod = MODALITIES[state.settings.modality] || MODALITIES.quadra;
+        const isAdm = state.role === 'admin';
+        const isOffline = state.operationMode === 'offline';
+
+        return `
+          <header class="header">
+            <div class="container">
+              <div class="header-top">
+                <div class="brand">
+                  <div class="brand-icon">${ICONS.crown}</div>
+                  <div style="min-width:0;">
+                    <div class="brand-title-row">
+                      <h1 class="brand-title">${escapeHtml(state.settings.title)}</h1>
+                      <span class="pill ${mod.pillClass}">${mod.shortLabel} ${state.settings.playersPerTeam}×${state.settings.playersPerTeam}</span>
+                    </div>
+                    <p class="brand-sub">${escapeHtml(state.settings.location)} • ${escapeHtml(state.settings.dayTime)} • ${isOffline ? 'Offline' : 'Online'}</p>
+                  </div>
+                </div>
+
+                <div class="header-actions">
+                  ${isAdm ? `
+                    <button type="button" data-action="open-sync" class="btn btn-slate btn-sm">
+                      ${ICONS.sync} Sincronizar
+                    </button>
+                    <button type="button" data-action="send-whatsapp" class="btn btn-whatsapp btn-sm">
+                      ${ICONS.share} Resumo WhatsApp
+                    </button>
+                    <button type="button" data-action="copy-player-link" class="btn btn-sky btn-sm">
+                      ${ICONS.link} Enviar Link Jogador
+                    </button>
+                  ` : ''}
+                  <div class="role-switch">
+                    <button type="button" data-action="role-player" class="role-btn ${!isAdm ? 'active-player' : ''}">
+                      ${ICONS.user} Jogador
+                    </button>
+                    <button type="button" data-action="role-admin" class="role-btn ${isAdm ? 'active-admin' : ''}">
+                      ${state.adminUnlocked ? ICONS.shield : ICONS.lock} ${escapeHtml(state.adminName || 'ADM')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="nav-tabs">
+                ${renderNavTab('arena', ICONS.trophy, 'Ao Vivo')}
+                ${renderNavTab('players', ICONS.users, isAdm ? 'Jogadores' : 'Jogadores & Inscrição')}
+                ${isAdm ? renderNavTab('draw', ICONS.shuffle, 'Sortear Times') : ''}
+                ${renderNavTab('ranking', ICONS.chart, 'Ranking & Resumo')}
+                ${isAdm ? renderNavTab('settings', ICONS.sliders, 'Configurar') : ''}
+              </div>
+            </div>
+          </header>
+        `;
+      }
+
+      function renderNavTab(id, icon, label) {
+        const active = state.activeTab === id;
+        return `
+          <button type="button" data-tab="${id}" class="nav-tab ${active ? 'active' : ''}">
+            ${icon} ${label}
+          </button>
+        `;
+      }
+
+      function renderArenaTab() {
+        const isAdm = state.role === 'admin';
+        const teamA = getTeam(state.arena.teamAId);
+        const teamB = getTeam(state.arena.teamBId);
+        const colorA = getTeamColor(teamA);
+        const colorB = getTeamColor(teamB);
+        const queueTeams = state.arena.queueTeamIds.map(getTeam).filter(Boolean);
+        const mod = MODALITIES[state.settings.modality] || MODALITIES.quadra;
+
+        return `
+          <div class="stack">
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:18px;">
+                <div class="flex-row">
+                  <span class="pill pill-society">● Jogo #${state.arena.matchNumber}</span>
+                  <span class="muted">Meta: ${state.settings.goalLimit > 0 ? state.settings.goalLimit + ' gols' : 'Livre'} ou ${state.settings.matchMinutes} min</span>
+                </div>
+                <div class="flex-row">
+                  <div id="live-timer-display" class="timer-box ${state.arena.timerRunning ? 'running' : ''}">
+                    ${formatTime(state.arena.secondsLeft)}
+                  </div>
+                  ${isAdm ? `
+                    <button type="button" data-action="toggle-timer" class="btn ${state.arena.timerRunning ? 'btn-amber' : 'btn-emerald'}">
+                      ${state.arena.timerRunning ? ICONS.pause + ' Pausar' : ICONS.play + ' Iniciar'}
+                    </button>
+                    <button type="button" data-action="reset-timer" class="btn btn-slate">
+                      ${ICONS.reset} Zerar
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${teamA && teamB ? `
+                <div class="scoreboard-grid">
+                  <div class="card-sub" style="border-color:${colorA.border};">
+                    <div class="flex-between" style="margin-bottom:10px;">
+                      <div class="flex-row">
+                        <span class="dot" style="background:${colorA.hex};"></span>
+                        <strong style="font-size:15px;">${escapeHtml(teamA.name)}</strong>
+                      </div>
+                      ${state.arena.kingTeamId === teamA.id ? `<span class="pill pill-campo">👑 Rei (${teamA.streak || 0})</span>` : ''}
+                    </div>
+                    <div class="flex-row" style="gap:6px;">
+                      ${teamA.playerIds.map(pid => {
+                        const p = getPlayer(pid);
+                        return p ? `<span class="chip">${escapeHtml(p.name.split(' ')[0])}${p.pos === 'Goleiro' ? ' 🧤' : ''}</span>` : '';
+                      }).join('')}
+                    </div>
+                    ${isAdm ? `<button type="button" data-action="add-goal-a" class="btn btn-emerald btn-lg w-full" style="margin-top:14px;">⚽ +1 Gol ${escapeHtml(teamA.name)}</button>` : ''}
+                  </div>
+
+                  <div style="text-align:center; padding:8px 0;">
+                    <div style="display:flex; align-items:center; justify-content:center; gap:16px;">
+                      <span class="score-num">${state.arena.scoreA}</span>
+                      <span style="font-size:24px; font-weight:800; color:var(--text-dim);">×</span>
+                      <span class="score-num">${state.arena.scoreB}</span>
+                    </div>
+                    <div class="muted" style="text-transform:uppercase; letter-spacing:0.08em; font-size:11px; margin-top:8px;">
+                      ${mod.shortLabel} • ${mod.pitchRatio}
+                    </div>
+                    ${isAdm ? `
+                      <div style="margin-top:14px;">
+                        <button type="button" data-action="finish-match" class="btn btn-amber btn-lg">🏁 Fim de Jogo (Rodar Fila)</button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="card-sub" style="border-color:${colorB.border};">
+                    <div class="flex-between" style="margin-bottom:10px;">
+                      <div class="flex-row">
+                        <span class="dot" style="background:${colorB.hex};"></span>
+                        <strong style="font-size:15px;">${escapeHtml(teamB.name)}</strong>
+                      </div>
+                      ${state.arena.kingTeamId === teamB.id ? `<span class="pill pill-campo">👑 Rei (${teamB.streak || 0})</span>` : ''}
+                    </div>
+                    <div class="flex-row" style="gap:6px;">
+                      ${teamB.playerIds.map(pid => {
+                        const p = getPlayer(pid);
+                        return p ? `<span class="chip">${escapeHtml(p.name.split(' ')[0])}${p.pos === 'Goleiro' ? ' 🧤' : ''}</span>` : '';
+                      }).join('')}
+                    </div>
+                    ${isAdm ? `<button type="button" data-action="add-goal-b" class="btn btn-emerald btn-lg w-full" style="margin-top:14px;">⚽ +1 Gol ${escapeHtml(teamB.name)}</button>` : ''}
+                  </div>
+                </div>
+
+                <div class="divider">
+                  <div class="flex-between" style="margin-bottom:8px;">
+                    <span class="label" style="margin:0;">Gols & Assistências da Partida</span>
+                    ${isAdm && state.arena.scoreA === state.arena.scoreB ? `
+                      <div class="flex-row">
+                        <span class="muted">Empate:</span>
+                        <button type="button" data-action="open-penalties" class="btn btn-amber btn-sm">⚽ Pênaltis (${state.settings.penaltyKicksCount || 3} bat.)</button>
+                        <button type="button" data-action="win-a" class="btn btn-slate btn-sm">Vitória ${escapeHtml(teamA.name)}</button>
+                        <button type="button" data-action="win-b" class="btn btn-slate btn-sm">Vitória ${escapeHtml(teamB.name)}</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                  ${state.arena.events.length === 0 ? `<p class="muted" style="margin:0;">Nenhum gol marcado nesta partida ainda.</p>` : `
+                    <div class="flex-row">
+                      ${state.arena.events.map(ev => {
+                        const scorer = ev.scorerId ? getPlayer(ev.scorerId) : null;
+                        const assist = ev.assistId ? getPlayer(ev.assistId) : null;
+                        const t = ev.teamSide === 'A' ? teamA : teamB;
+                        const tc = getTeamColor(t);
+                        return `
+                          <span class="chip" style="padding:5px 10px;">
+                            <span class="dot" style="background:${tc.hex}; width:8px; height:8px;"></span>
+                            <span class="muted">${ev.minute}</span>
+                            <strong>⚽ ${scorer ? escapeHtml(scorer.name.split(' ')[0]) : 'Gol'}</strong>
+                            ${assist ? `<span class="muted">(👟 ${escapeHtml(assist.name.split(' ')[0])})</span>` : ''}
+                            ${isAdm ? `<button type="button" data-remove-event="${ev.id}" style="color:#fda4af; margin-left:4px;">×</button>` : ''}
+                          </span>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </div>
+              ` : `<p class="muted" style="text-align:center; padding:24px 0;">Nenhum time em campo. O ADM pode sortear os times na aba Sortear Times.</p>`}
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="flex-between" style="margin-bottom:14px;">
+                  <h3 class="section-title">Fila de Espera (Próxima)</h3>
+                  <span class="muted">${queueTeams.length} time(s) aguardando</span>
+                </div>
+                ${queueTeams.length === 0 ? `<p class="muted" style="text-align:center;">Nenhum time na fila.</p>` : `
+                  <div class="stack" style="gap:10px;">
+                    ${queueTeams.map((qt, idx) => {
+                      const qc = getTeamColor(qt);
+                      return `
+                        <div class="card-sub" style="border-color:${qc.border};">
+                          <div class="flex-between" style="margin-bottom:8px;">
+                            <div class="flex-row">
+                              <span class="chip">#${idx + 1} na fila</span>
+                              <span class="dot" style="background:${qc.hex};"></span>
+                              <strong>${escapeHtml(qt.name)}</strong>
+                            </div>
+                            <span class="muted">${qt.playerIds.length} jog.</span>
+                          </div>
+                          <div class="flex-row" style="gap:5px;">
+                            ${qt.playerIds.map(pid => {
+                              const p = getPlayer(pid);
+                              return p ? `<span class="chip">${escapeHtml(p.name.split(' ')[0])}</span>` : '';
+                            }).join('')}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="card">
+                <div class="flex-between" style="margin-bottom:14px;">
+                  <h3 class="section-title">Histórico de Partidas</h3>
+                  <span class="muted">${state.history.length} jogo(s)</span>
+                </div>
+                ${state.history.length === 0 ? `<p class="muted" style="text-align:center;">Nenhuma partida encerrada ainda.</p>` : `
+                  <div class="scroll-list">
+                    ${state.history.map(h => `
+                      <div class="card-sub flex-between" style="padding:10px 12px; font-size:12px;">
+                        <div>
+                          <span class="muted">#${h.matchNumber}</span>
+                          <strong style="margin-left:6px;">${escapeHtml(h.teamAName)}</strong>
+                          <span class="chip" style="margin:0 6px; color:#34d399; font-weight:800;">${h.scoreA}${typeof h.penA === 'number' ? ' (' + h.penA + ')' : ''} × ${typeof h.penB === 'number' ? '(' + h.penB + ') ' : ''}${h.scoreB}</span>
+                          <strong>${escapeHtml(h.teamBName)}</strong>
+                        </div>
+                        <div style="text-align:right;">
+                          <div style="color:#fcd34d; font-weight:700;">${escapeHtml(h.winnerName)}</div>
+                          <div class="muted" style="font-size:10px;">${h.time}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPlayersTab() {
+        const isAdm = state.role === 'admin';
+        const confirmedCount = state.players.filter(p => p.confirmed).length;
+        const gkCount = state.players.filter(p => p.confirmed && p.pos === 'Goleiro').length;
+        const filtered = state.players.filter(p => p.name.toLowerCase().includes(playerSearch.toLowerCase()));
+
+        return `
+          <div class="stack">
+            <div class="grid-4">
+              <div class="card"><span class="muted">Total na Lista</span><p class="stat-num">${state.players.length}</p></div>
+              <div class="card"><span class="muted">Confirmados</span><p class="stat-num" style="color:#34d399;">${confirmedCount}</p></div>
+              <div class="card"><span class="muted">Goleiros 🧤</span><p class="stat-num" style="color:#38bdf8;">${gkCount}</p></div>
+              <div class="card"><span class="muted">Times Possíveis</span><p class="stat-num" style="color:#fbbf24;">${Math.floor(confirmedCount / (state.settings.playersPerTeam || 5))}</p></div>
+            </div>
+
+            ${isAdm ? `
+              <div class="card flex-between">
+                <div>
+                  <h3 class="section-title">Inscrição Aberta na Área do Jogador</h3>
+                  <p class="muted" style="margin:2px 0 0;">Quando liberado, os jogadores podem se inscrever sozinhos na lista.</p>
+                </div>
+                <button type="button" data-action="toggle-registration" class="btn ${state.settings.registrationOpen ? 'btn-emerald' : 'btn-slate'}">
+                  ${state.settings.registrationOpen ? '✓ Inscrições Liberadas' : 'Inscrições Fechadas'}
+                </button>
+              </div>
+
+              <div class="grid-2">
+                <div class="card">
+                  <h3 class="section-title" style="margin-bottom:12px;">Adicionar Jogador Individual</h3>
+                  <form id="add-player-form" class="stack" style="gap:10px;">
+                    <input type="text" id="new-player-name" required placeholder="Nome do jogador (ex: Neymar Jr)" class="input" />
+                    <div class="grid-2" style="gap:10px;">
+                      <select id="new-player-pos" class="select">
+                        <option value="Linha">Jogador de Linha</option>
+                        <option value="Goleiro">Goleiro 🧤</option>
+                      </select>
+                      <select id="new-player-skill" class="select">
+                        <option value="5">⭐⭐⭐⭐⭐ (Craque)</option>
+                        <option value="4">⭐⭐⭐⭐ (Bom)</option>
+                        <option value="3" selected>⭐⭐⭐ (Médio)</option>
+                        <option value="2">⭐⭐ (Iniciante)</option>
+                        <option value="1">⭐ (Café c/ leite)</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-emerald w-full">Adicionar à Lista</button>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <h3 class="section-title" style="margin-bottom:4px;">Colar Lista do WhatsApp</h3>
+                  <p class="muted" style="margin:0 0 10px;">Um nome por linha. Use (GK) ou (Goleiro) para goleiros.</p>
+                  <form id="bulk-import-form" class="stack" style="gap:10px;">
+                    <textarea id="bulk-players-text" rows="3" placeholder="1. João Pedro&#10;2. Carlos Eduardo (GK)&#10;3. Marcos Vinicius" class="textarea"></textarea>
+                    <button type="submit" class="btn btn-sky w-full">Importar Lista de Jogadores</button>
+                  </form>
+                </div>
+              </div>
+            ` : `
+              ${state.settings.registrationOpen ? `
+                <div class="card" style="border-color:rgba(16,185,129,0.4);">
+                  <h3 class="section-title" style="margin-bottom:4px;">Fazer Minha Inscrição na Pelada</h3>
+                  <p class="muted" style="margin:0 0 12px;">O ADM liberou as inscrições! Preencha seu nome para entrar na lista de confirmados.</p>
+                  <form id="self-register-form" class="flex-row">
+                    <input type="text" id="self-reg-name" required placeholder="Seu nome completo" class="input" style="flex:2; min-width:180px;" />
+                    <select id="self-reg-pos" class="select" style="flex:1; min-width:130px;">
+                      <option value="Linha">Linha</option>
+                      <option value="Goleiro">Goleiro 🧤</option>
+                    </select>
+                    <button type="submit" class="btn btn-emerald">Confirmar Inscrição</button>
+                  </form>
+                </div>
+              ` : `
+                <div class="card flex-between">
+                  <span class="muted">Inscrições fechadas pelo ADM no momento. Acompanhe a lista abaixo.</span>
+                  <span class="pill pill-campo">Lista Fechada</span>
+                </div>
+              `}
+
+              <div class="card" style="border-color:rgba(56,189,248,0.3);">
+                <div class="flex-between">
+                  <div>
+                    <h3 class="section-title">Meu Desempenho na Pelada</h3>
+                    <p class="muted" style="margin:2px 0 0;">Selecione seu nome para ver gols, assistências e presença.</p>
+                  </div>
+                  <select id="player-self-select" class="select" style="width:auto; min-width:190px;">
+                    ${state.players.map(p => `<option value="${p.id}" ${p.id === state.selectedPlayerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                  </select>
+                </div>
+                ${(() => {
+                  const me = getPlayer(state.selectedPlayerId) || state.players[0];
+                  if (!me) return '';
+                  const myTeam = state.teams.find(t => t.playerIds.includes(me.id));
+                  return `
+                    <div class="grid-5" style="margin-top:14px;">
+                      <div class="card-sub">
+                        <span class="muted">Presença</span>
+                        <div class="flex-between" style="margin-top:4px;">
+                          <strong style="color:${me.confirmed ? '#34d399' : '#94a3b8'}; font-size:12px;">${me.confirmed ? 'Confirmado' : 'Aguardando'}</strong>
+                          <button type="button" data-toggle-confirm="${me.id}" class="btn btn-slate btn-sm">Alterar</button>
+                        </div>
+                      </div>
+                      <div class="card-sub">
+                        <span class="muted">Time Atual</span>
+                        <div style="font-weight:700; margin-top:4px; font-size:13px;">${myTeam ? escapeHtml(myTeam.name) : 'Reserva'}</div>
+                      </div>
+                      <div class="card-sub"><span class="muted">Gols</span><div style="font-size:20px; font-weight:900; color:#34d399;">${me.goals}</div></div>
+                      <div class="card-sub"><span class="muted">Assistências</span><div style="font-size:20px; font-weight:900; color:#38bdf8;">${me.assists}</div></div>
+                      <div class="card-sub"><span class="muted">Vitórias</span><div style="font-size:20px; font-weight:900; color:#fbbf24;">${me.wins}</div></div>
+                    </div>
+                  `;
+                })()}
+              </div>
+            `}
+
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <h3 class="section-title">Lista de Jogadores (${filtered.length})</h3>
+                <input type="search" id="player-search-input" value="${escapeHtml(playerSearch)}" placeholder="Buscar jogador..." class="input" style="max-width:220px; padding:7px 10px;" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Jogador</th>
+                      <th>Posição</th>
+                      <th>Nível</th>
+                      <th style="text-align:center;">G / A</th>
+                      <th style="text-align:center;">Presença</th>
+                      ${isAdm ? '<th style="text-align:right;">Ações ADM</th>' : ''}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filtered.map(p => `
+                      <tr>
+                        <td style="font-weight:700;">${escapeHtml(p.name)}</td>
+                        <td class="muted">${p.pos === 'Goleiro' ? '🧤 Goleiro' : 'Linha'}</td>
+                        <td style="color:#fbbf24;">${'★'.repeat(p.skill)}${'☆'.repeat(5 - p.skill)}</td>
+                        <td style="text-align:center;">
+                          <span class="chip" style="color:#34d399; font-weight:700;">${p.goals}G</span>
+                          <span class="chip" style="color:#38bdf8; font-weight:700;">${p.assists}A</span>
+                        </td>
+                        <td style="text-align:center;">
+                          <button type="button" data-toggle-confirm="${p.id}" class="pill ${p.confirmed ? 'pill-society' : ''}" style="${!p.confirmed ? 'background:var(--bg-800); color:var(--text-muted);' : ''}">
+                            ${p.confirmed ? 'Confirmado' : 'Ausente'}
+                          </button>
+                        </td>
+                        ${isAdm ? `
+                          <td style="text-align:right;">
+                            <button type="button" data-edit-stats="${p.id}" class="btn btn-slate btn-sm" title="Editar">${ICONS.edit}</button>
+                            <button type="button" data-remove-player="${p.id}" class="btn btn-rose-soft btn-sm" title="Remover">${ICONS.trash}</button>
+                          </td>
+                        ` : ''}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDrawTab() {
+        const confirmed = state.players.filter(p => p.confirmed);
+        const perTeam = state.settings.playersPerTeam || 5;
+        const possibleTeams = Math.floor(confirmed.length / perTeam);
+
+        return `
+          <div class="stack">
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <div>
+                  <h3 class="section-title">${ICONS.shuffle} Sorteio Inteligente de Times</h3>
+                  <p class="muted" style="margin:3px 0 0;">${confirmed.length} confirmados • Formará ${possibleTeams} time(s) de ${perTeam} jogadores</p>
+                </div>
+                <div class="flex-row">
+                  <button type="button" data-action="share-teams-wa" class="btn btn-whatsapp">${ICONS.share} Enviar Times no WhatsApp</button>
+                  <button type="button" data-action="run-draw" class="btn btn-emerald">Sortear Times Agora</button>
+                </div>
+              </div>
+              <div class="grid-3 divider">
+                <div>
+                  <label class="label">Tipo de Sorteio</label>
+                  <div class="flex-row">
+                    <button type="button" data-draw-mode="balanced" class="btn btn-sm ${state.settings.drawMode === 'balanced' ? 'btn-emerald' : 'btn-slate'}" style="flex:1;">Equilibrado</button>
+                    <button type="button" data-draw-mode="random" class="btn btn-sm ${state.settings.drawMode === 'random' ? 'btn-emerald' : 'btn-slate'}" style="flex:1;">Aleatório</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Jogadores por Time</label>
+                  <div class="stepper">
+                    <button type="button" data-step="perTeam:-1" class="btn btn-slate btn-sm">−</button>
+                    <span class="stepper-val">${perTeam}</span>
+                    <button type="button" data-step="perTeam:1" class="btn btn-slate btn-sm">+</button>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <div class="card-sub w-full" style="padding:10px 12px; font-size:12px;">
+                    Modalidade: <strong style="color:#34d399;">${MODALITIES[state.settings.modality].shortLabel}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              ${state.teams.map(team => {
+                const tc = getTeamColor(team);
+                const players = team.playerIds.map(getPlayer).filter(Boolean);
+                const avgSkill = players.length ? (players.reduce((a, b) => a + b.skill, 0) / players.length).toFixed(1) : '0.0';
+                return `
+                  <div class="card" style="border-color:${tc.border};">
+                    <div class="flex-between" style="margin-bottom:12px;">
+                      <div class="flex-row">
+                        <span class="dot" style="background:${tc.hex};"></span>
+                        <strong>${escapeHtml(team.name)}</strong>
+                      </div>
+                      <span class="chip" style="color:#fcd34d;">Média ${avgSkill} ★</span>
+                    </div>
+                    <div class="stack" style="gap:6px;">
+                      ${players.map(p => `
+                        <div class="card-sub flex-between" style="padding:8px 10px; font-size:12px;">
+                          <span>${escapeHtml(p.name)}</span>
+                          <span class="muted">${p.pos === 'Goleiro' ? '🧤' : '★ ' + p.skill}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${state.reserves.length > 0 ? `
+              <div class="card">
+                <span class="label">Próximos / Reservas (${state.reserves.length})</span>
+                <div class="flex-row">
+                  ${state.reserves.map(pid => {
+                    const p = getPlayer(pid);
+                    return p ? `<span class="chip">${escapeHtml(p.name)}</span>` : '';
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderRankingTab() {
+        const isAdm = state.role === 'admin';
+        const sorted = state.players.slice().sort((a, b) => {
+          if (rankingSort === 'assists') return (b.assists - a.assists) || (b.goals - a.goals);
+          if (rankingSort === 'wins') return (b.wins - a.wins) || (b.goals - a.goals);
+          if (rankingSort === 'contrib') return ((b.goals + b.assists) - (a.goals + a.assists)) || (b.goals - a.goals);
+          return (b.goals - a.goals) || (b.assists - a.assists);
+        });
+        const h = computeDayHighlights();
+
+        return `
+          <div class="stack">
+            <div class="card" style="border-color:rgba(251,191,36,0.35);">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <div>
+                  <h3 class="section-title">🏆 Resumo do Dia — Destaques da Pelada</h3>
+                  <p class="muted" style="margin:2px 0 0;">Atualizado automaticamente ao final de cada partida (${state.history.length} jogo(s) encerrado(s)).</p>
+                </div>
+                ${isAdm ? `
+                  <div class="flex-row">
+                    <button type="button" data-action="end-pelada" class="btn btn-amber btn-sm">Encerrar Pelada (Resumo Final)</button>
+                    <button type="button" data-action="send-ranking-wa" class="btn btn-whatsapp btn-sm">${ICONS.share} Enviar Ranking no WhatsApp</button>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="grid-5">
+                <div class="card-sub">
+                  <span class="muted">🏆 Campeão do Dia</span>
+                  <div style="font-weight:800; font-size:13px; color:#fbbf24; margin-top:4px;">${h.championTeam ? escapeHtml(h.championTeam.name) : 'A definir'}</div>
+                  <div class="muted" style="font-size:11px;">${h.championTeam ? (h.championTeam.wins || 0) + ' vitória(s)' : '—'}</div>
+                </div>
+                <div class="card-sub">
+                  <span class="muted">⚽ Artilheiro</span>
+                  <div style="font-weight:800; font-size:13px; color:#34d399; margin-top:4px;">${h.topScorer && h.topScorer.goals > 0 ? escapeHtml(h.topScorer.name) : 'A definir'}</div>
+                  <div class="muted" style="font-size:11px;">${h.topScorer && h.topScorer.goals > 0 ? h.topScorer.goals + ' gol(s)' : '—'}</div>
+                </div>
+                <div class="card-sub">
+                  <span class="muted">👟 Assistente</span>
+                  <div style="font-weight:800; font-size:13px; color:#38bdf8; margin-top:4px;">${h.topAssister && h.topAssister.assists > 0 ? escapeHtml(h.topAssister.name) : 'A definir'}</div>
+                  <div class="muted" style="font-size:11px;">${h.topAssister && h.topAssister.assists > 0 ? h.topAssister.assists + ' assist.' : '—'}</div>
+                </div>
+                <div class="card-sub">
+                  <span class="muted">🛡️ Melhor Defesa</span>
+                  <div style="font-weight:800; font-size:13px; color:#e2e8f0; margin-top:4px;">${h.bestDefenseTeam ? escapeHtml(h.bestDefenseTeam.name) : 'A definir'}</div>
+                  <div class="muted" style="font-size:11px;">${h.bestDefenseTeam ? (h.bestDefenseTeam.goalsAgainst || 0) + ' gol(s) sofrido(s)' : '—'}</div>
+                </div>
+                <div class="card-sub">
+                  <span class="muted">🧤 Melhor Goleiro</span>
+                  <div style="font-weight:800; font-size:13px; color:#a7f3d0; margin-top:4px;">${h.bestGk ? escapeHtml(h.bestGk.name) : 'A definir'}</div>
+                  <div class="muted" style="font-size:11px;">${h.bestGk ? (h.bestGk.goalsConceded || 0) + ' GS / ' + h.bestGk.matches + 'J' : '—'}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <h3 class="section-title">${ICONS.chart} Ranking Geral da Pelada</h3>
+                <div class="flex-row">
+                  ${[
+                    { id: 'goals', label: 'Artilharia' },
+                    { id: 'assists', label: 'Garçons' },
+                    { id: 'contrib', label: 'Gols + Assist.' },
+                    { id: 'wins', label: 'Vitórias' }
+                  ].map(s => `
+                    <button type="button" data-sort-rank="${s.id}" class="btn btn-sm ${rankingSort === s.id ? 'btn-emerald' : 'btn-slate'}">${s.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>Jogador</th><th style="text-align:center;">Gols</th>
+                      <th style="text-align:center;">Assist.</th><th style="text-align:center;">G+A</th>
+                      <th style="text-align:center;">Vitórias</th><th style="text-align:center;">Jogos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${sorted.map((p, idx) => `
+                      <tr>
+                        <td class="muted">${idx + 1}º</td>
+                        <td style="font-weight:700;">${escapeHtml(p.name)}</td>
+                        <td style="text-align:center; color:#34d399; font-weight:800;">${p.goals}</td>
+                        <td style="text-align:center; color:#38bdf8; font-weight:800;">${p.assists}</td>
+                        <td style="text-align:center; font-weight:800;">${p.goals + p.assists}</td>
+                        <td style="text-align:center; color:#fbbf24; font-weight:800;">${p.wins}</td>
+                        <td style="text-align:center;" class="muted">${p.matches}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSettingsTab() {
+        return `
+          <div class="stack">
+            <div class="card">
+              <h3 class="section-title" style="margin-bottom:4px;">Tipo de Futebol (Modalidade)</h3>
+              <p class="muted" style="margin:0 0 14px;">Adapta automaticamente jogadores por time, tempo e limite de gols.</p>
+              <div class="grid-3">
+                ${Object.values(MODALITIES).map(m => {
+                  const selected = state.settings.modality === m.id;
+                  return `
+                    <button type="button" data-modality="${m.id}" class="card-sub" style="text-align:left; ${selected ? 'border-color:var(--emerald); background:rgba(16,185,129,0.1);' : ''}">
+                      <div class="flex-between" style="margin-bottom:6px;">
+                        <strong style="font-size:14px;">${m.label}</strong>
+                        ${selected ? '<span style="color:#34d399; font-size:11px; font-weight:700;">Ativo</span>' : ''}
+                      </div>
+                      <p class="muted" style="margin:0;">${m.description}</p>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <form id="settings-form" class="card stack" style="gap:14px;">
+              <h3 class="section-title">${ICONS.sliders} Configurações da Pelada, Pênaltis & Perfil do ADM</h3>
+              <div class="grid-2">
+                <div>
+                  <label class="label">Nome da Pelada</label>
+                  <input type="text" id="set-title" value="${escapeHtml(state.settings.title)}" class="input" />
+                </div>
+                <div>
+                  <label class="label">Local / Arena</label>
+                  <input type="text" id="set-location" value="${escapeHtml(state.settings.location)}" class="input" />
+                </div>
+                <div>
+                  <label class="label">Quando Joga</label>
+                  <div class="flex-row">
+                    <button type="button" data-schedule="Fim de Semana" class="btn btn-sm ${state.settings.scheduleType === 'Fim de Semana' ? 'btn-emerald' : 'btn-slate'}" style="flex:1;">Fim de Semana</button>
+                    <button type="button" data-schedule="Durante a Semana" class="btn btn-sm ${state.settings.scheduleType === 'Durante a Semana' ? 'btn-emerald' : 'btn-slate'}" style="flex:1;">Durante a Semana</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Dia e Horário</label>
+                  <input type="text" id="set-day-time" value="${escapeHtml(state.settings.dayTime)}" class="input" />
+                </div>
+                <div>
+                  <label class="label">Tempo de Jogo (minutos)</label>
+                  <div class="stepper">
+                    <button type="button" data-step="matchMinutes:-1" class="btn btn-slate btn-sm">−</button>
+                    <span class="stepper-val">${state.settings.matchMinutes}</span>
+                    <button type="button" data-step="matchMinutes:1" class="btn btn-slate btn-sm">+</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Limite de Gols (0 = livre)</label>
+                  <div class="stepper">
+                    <button type="button" data-step="goalLimit:-1" class="btn btn-slate btn-sm">−</button>
+                    <span class="stepper-val">${state.settings.goalLimit}</span>
+                    <button type="button" data-step="goalLimit:1" class="btn btn-slate btn-sm">+</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Se Empatar no Tempo</label>
+                  <div class="flex-row">
+                    ${[
+                      { id: 'penalties', label: '⚽ Pênaltis' },
+                      { id: 'king_stays', label: '👑 Rei Fica' },
+                      { id: 'challenger_stays', label: 'Desafiante Fica' },
+                      { id: 'both_out', label: 'Ambos Saem' }
+                    ].map(r => `
+                      <button type="button" data-draw-rule="${r.id}" class="btn btn-sm ${state.settings.drawRule === r.id ? 'btn-emerald' : 'btn-slate'}">${r.label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Batedores nos Pênaltis</label>
+                  <div class="stepper">
+                    <button type="button" data-step="penaltyKicksCount:-1" class="btn btn-slate btn-sm">−</button>
+                    <span class="stepper-val">${state.settings.penaltyKicksCount || 3}</span>
+                    <button type="button" data-step="penaltyKicksCount:1" class="btn btn-slate btn-sm">+</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Nome do ADM</label>
+                  <input type="text" id="set-admin-name" value="${escapeHtml(state.adminName || 'ADM')}" placeholder="Seu nome (ex: Carlos ADM)" class="input" />
+                </div>
+                <div>
+                  <label class="label">Senha do ADM (padrão inicial: 1234)</label>
+                  <div class="flex-row">
+                    <input type="text" id="set-pin" value="${escapeHtml(state.adminPin)}" placeholder="Nova senha" class="input" style="max-width:140px;" />
+                    <label class="flex-row muted" style="cursor:pointer;">
+                      <input type="checkbox" id="set-pin-enabled" ${state.adminPinEnabled ? 'checked' : ''} />
+                      Exigir senha ao entrar no ADM
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="divider flex-between">
+                <div class="flex-row">
+                  <button type="button" data-action="reset-all" class="btn btn-rose-soft">Resetar Dados</button>
+                  <button type="button" data-action="copy-player-link" class="btn btn-sky">${ICONS.link} Enviar Link Jogador no WhatsApp</button>
+                </div>
+                <button type="submit" class="btn btn-emerald">Salvar Configurações</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+
+      function openEditStatsModal(playerId) {
+        const p = getPlayer(playerId);
+        if (!p) return;
+        const modalRoot = document.getElementById('modal-root');
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="stats-backdrop">
+            <div class="modal-box" style="max-width:380px;">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <h3 class="section-title">Editar — ${escapeHtml(p.name)}</h3>
+                <button type="button" id="close-stats-modal" class="muted">${ICONS.x}</button>
+              </div>
+              <form id="edit-stats-form" class="stack" style="gap:12px;">
+                <div class="grid-2" style="gap:10px;">
+                  <div><label class="label">Gols</label><input type="number" id="edit-goals" min="0" value="${p.goals}" class="input" /></div>
+                  <div><label class="label">Assistências</label><input type="number" id="edit-assists" min="0" value="${p.assists}" class="input" /></div>
+                  <div>
+                    <label class="label">Posição</label>
+                    <select id="edit-pos" class="select">
+                      <option value="Linha" ${p.pos === 'Linha' ? 'selected' : ''}>Linha</option>
+                      <option value="Goleiro" ${p.pos === 'Goleiro' ? 'selected' : ''}>Goleiro</option>
+                    </select>
+                  </div>
+                  <div><label class="label">Nível (1-5)</label><input type="number" id="edit-skill" min="1" max="5" value="${p.skill}" class="input" /></div>
+                </div>
+                <button type="submit" class="btn btn-emerald w-full">Salvar Alterações</button>
+              </form>
+            </div>
+          </div>
+        `;
+        const close = () => { modalRoot.innerHTML = ''; };
+        document.getElementById('close-stats-modal').addEventListener('click', close);
+        document.getElementById('stats-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'stats-backdrop') close();
+        });
+        document.getElementById('edit-stats-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          p.goals = Math.max(0, Number(document.getElementById('edit-goals').value) || 0);
+          p.assists = Math.max(0, Number(document.getElementById('edit-assists').value) || 0);
+          p.pos = document.getElementById('edit-pos').value;
+          p.skill = Math.min(5, Math.max(1, Number(document.getElementById('edit-skill').value) || 3));
+          close();
+          saveState();
+          render();
+          showToast(`Dados de ${p.name} atualizados!`, 'success');
+        });
+      }
+
+      function render() {
+        const app = document.getElementById('app');
+        let content = '';
+        if (state.activeTab === 'arena') content = renderArenaTab();
+        else if (state.activeTab === 'players') content = renderPlayersTab();
+        else if (state.activeTab === 'draw') content = renderDrawTab();
+        else if (state.activeTab === 'ranking') content = renderRankingTab();
+        else if (state.activeTab === 'settings') content = renderSettingsTab();
+
+        app.innerHTML = `
+          ${renderHeader()}
+          <main class="main-content">
+            <div class="container">${content}</div>
+          </main>
+        `;
+        bindDynamicListeners();
+      }
+
+      function bindDynamicListeners() {
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.getAttribute('data-tab');
+            saveState();
+            render();
+          });
+        });
+
+        const rolePlayerBtn = document.querySelector('[data-action="role-player"]');
+        if (rolePlayerBtn) rolePlayerBtn.addEventListener('click', () => switchRole('player'));
+
+        const roleAdminBtn = document.querySelector('[data-action="role-admin"]');
+        if (roleAdminBtn) roleAdminBtn.addEventListener('click', () => switchRole('admin'));
+
+        const opModeBtn = document.querySelector('[data-action="toggle-op-mode"]');
+        if (opModeBtn) {
+          opModeBtn.addEventListener('click', () => {
+            state.operationMode = state.operationMode === 'offline' ? 'online' : 'offline';
+            saveState();
+            render();
+            showToast(state.operationMode === 'offline' ? 'Modo Offline (Local) ativo.' : 'Modo Online (Compartilhamento WhatsApp/Link) ativo.', 'info');
+          });
+        }
+
+        const openSyncBtn = document.querySelector('[data-action="open-sync"]');
+        if (openSyncBtn) openSyncBtn.addEventListener('click', openSyncModal);
+
+        const waBtn = document.querySelector('[data-action="send-whatsapp"]');
+        if (waBtn) waBtn.addEventListener('click', sendWhatsAppGroup);
+
+        document.querySelectorAll('[data-action="copy-player-link"]').forEach(btn => {
+          btn.addEventListener('click', copyPlayerLink);
+        });
+
+        const toggleRegBtn = document.querySelector('[data-action="toggle-registration"]');
+        if (toggleRegBtn) {
+          toggleRegBtn.addEventListener('click', () => {
+            state.settings.registrationOpen = !state.settings.registrationOpen;
+            saveState();
+            render();
+            showToast(state.settings.registrationOpen ? 'Inscrições liberadas para os jogadores!' : 'Inscrições fechadas.', 'info');
+          });
+        }
+
+        const selfRegForm = document.getElementById('self-register-form');
+        if (selfRegForm) {
+          selfRegForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('self-reg-name').value.trim();
+            if (!name) return;
+            const pos = document.getElementById('self-reg-pos').value;
+            const exists = state.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+              exists.confirmed = true;
+              state.selectedPlayerId = exists.id;
+              showToast(`${exists.name} já estava na lista e foi confirmado!`, 'info');
+            } else {
+              const newId = uid();
+              state.players.push({
+                id: newId, name, pos, skill: 3, confirmed: true, goals: 0, assists: 0, wins: 0, matches: 0
+              });
+              state.selectedPlayerId = newId;
+              showToast(`Inscrição confirmada, ${name}!`, 'success');
+            }
+            saveState();
+            render();
+          });
+        }
+
+        const toggleTimerBtn = document.querySelector('[data-action="toggle-timer"]');
+        if (toggleTimerBtn) toggleTimerBtn.addEventListener('click', toggleTimer);
+
+        const resetTimerBtn = document.querySelector('[data-action="reset-timer"]');
+        if (resetTimerBtn) resetTimerBtn.addEventListener('click', resetTimer);
+
+        const goalABtn = document.querySelector('[data-action="add-goal-a"]');
+        if (goalABtn) goalABtn.addEventListener('click', () => openGoalModal('A'));
+
+        const goalBBtn = document.querySelector('[data-action="add-goal-b"]');
+        if (goalBBtn) goalBBtn.addEventListener('click', () => openGoalModal('B'));
+
+        const finishBtn = document.querySelector('[data-action="finish-match"]');
+        if (finishBtn) finishBtn.addEventListener('click', () => finishMatch(null));
+
+        const openPenBtn = document.querySelector('[data-action="open-penalties"]');
+        if (openPenBtn) openPenBtn.addEventListener('click', openPenaltyModal);
+
+        const winABtn = document.querySelector('[data-action="win-a"]');
+        if (winABtn) winABtn.addEventListener('click', () => finishMatch('A'));
+
+        const winBBtn = document.querySelector('[data-action="win-b"]');
+        if (winBBtn) winBBtn.addEventListener('click', () => finishMatch('B'));
+
+        document.querySelectorAll('[data-remove-event]').forEach(btn => {
+          btn.addEventListener('click', () => removeGoalEvent(btn.getAttribute('data-remove-event')));
+        });
+
+        document.querySelectorAll('[data-toggle-confirm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = getPlayer(btn.getAttribute('data-toggle-confirm'));
+            if (p) {
+              p.confirmed = !p.confirmed;
+              saveState();
+              render();
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-remove-player]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-remove-player');
+            state.players = state.players.filter(p => p.id !== id);
+            state.teams.forEach(t => { t.playerIds = t.playerIds.filter(pid => pid !== id); });
+            saveState();
+            render();
+            showToast('Jogador removido da lista.', 'info');
+          });
+        });
+
+        document.querySelectorAll('[data-edit-stats]').forEach(btn => {
+          btn.addEventListener('click', () => openEditStatsModal(btn.getAttribute('data-edit-stats')));
+        });
+
+        const addPlayerForm = document.getElementById('add-player-form');
+        if (addPlayerForm) {
+          addPlayerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('new-player-name').value.trim();
+            if (!name) return;
+            const pos = document.getElementById('new-player-pos').value;
+            const skill = Number(document.getElementById('new-player-skill').value) || 3;
+            state.players.push({ id: uid(), name, pos, skill, confirmed: true, goals: 0, assists: 0, wins: 0, matches: 0 });
+            saveState();
+            render();
+            showToast(`${name} adicionado!`, 'success');
+          });
+        }
+
+        const bulkForm = document.getElementById('bulk-import-form');
+        if (bulkForm) {
+          bulkForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            importPlayerList(document.getElementById('bulk-players-text').value);
+          });
+        }
+
+        const selfSelect = document.getElementById('player-self-select');
+        if (selfSelect) {
+          selfSelect.addEventListener('change', () => {
+            state.selectedPlayerId = selfSelect.value;
+            saveState();
+            render();
+          });
+        }
+
+        const searchInput = document.getElementById('player-search-input');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            playerSearch = e.target.value;
+            render();
+            const el = document.getElementById('player-search-input');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(playerSearch.length, playerSearch.length);
+            }
+          });
+        }
+
+        const shareTeamsWaBtn = document.querySelector('[data-action="share-teams-wa"]');
+        if (shareTeamsWaBtn) shareTeamsWaBtn.addEventListener('click', sendTeamsWhatsApp);
+
+        const runDrawBtn = document.querySelector('[data-action="run-draw"]');
+        if (runDrawBtn) runDrawBtn.addEventListener('click', drawTeams);
+
+        document.querySelectorAll('[data-draw-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.drawMode = btn.getAttribute('data-draw-mode');
+            saveState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-schedule]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.scheduleType = btn.getAttribute('data-schedule');
+            saveState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-draw-rule]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.drawRule = btn.getAttribute('data-draw-rule');
+            saveState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-step]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [field, deltaStr] = btn.getAttribute('data-step').split(':');
+            const delta = Number(deltaStr);
+            if (field === 'perTeam') {
+              state.settings.playersPerTeam = Math.max(2, Math.min(15, (state.settings.playersPerTeam || 5) + delta));
+            } else if (field === 'matchMinutes') {
+              state.settings.matchMinutes = Math.max(3, Math.min(45, (state.settings.matchMinutes || 7) + delta));
+              if (!state.arena.timerRunning) state.arena.secondsLeft = state.settings.matchMinutes * 60;
+            } else if (field === 'goalLimit') {
+              state.settings.goalLimit = Math.max(0, Math.min(15, (state.settings.goalLimit || 0) + delta));
+            } else if (field === 'penaltyKicksCount') {
+              state.settings.penaltyKicksCount = Math.max(1, Math.min(11, (state.settings.penaltyKicksCount || 3) + delta));
+            }
+            saveState();
+            render();
+          });
+        });
+
+        const sendRankingWaBtn = document.querySelector('[data-action="send-ranking-wa"]');
+        if (sendRankingWaBtn) sendRankingWaBtn.addEventListener('click', sendRankingWhatsApp);
+
+        const endPeladaBtn = document.querySelector('[data-action="end-pelada"]');
+        if (endPeladaBtn) {
+          endPeladaBtn.addEventListener('click', () => {
+            stopTimer();
+            state.summaryStatsReady = true;
+            saveState();
+            render();
+            launchConfetti();
+            showToast('Pelada encerrada! Resumo do Dia e Ranking Geral prontos para enviar.', 'success');
+          });
+        }
+
+        document.querySelectorAll('[data-sort-rank]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            rankingSort = btn.getAttribute('data-sort-rank');
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-modality]').forEach(btn => {
+          btn.addEventListener('click', () => applyModality(btn.getAttribute('data-modality')));
+        });
+
+        const settingsForm = document.getElementById('settings-form');
+        if (settingsForm) {
+          settingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.settings.title = document.getElementById('set-title').value.trim() || 'Pelada dos Amigos';
+            state.settings.location = document.getElementById('set-location').value.trim() || 'Arena';
+            state.settings.dayTime = document.getElementById('set-day-time').value.trim() || 'Sábado';
+            state.adminName = document.getElementById('set-admin-name').value.trim() || 'ADM';
+            const newPin = document.getElementById('set-pin').value.trim() || '1234';
+            if (newPin !== state.adminPin) state.adminPinChanged = true;
+            state.adminPin = newPin;
+            state.adminPinEnabled = document.getElementById('set-pin-enabled').checked;
+            if (!state.arena.timerRunning) {
+              state.arena.secondsLeft = state.settings.matchMinutes * 60;
+            }
+            saveState();
+            render();
+            showToast('Configurações salvas!', 'success');
+          });
+        }
+
+        const resetAllBtn = document.querySelector('[data-action="reset-all"]');
+        if (resetAllBtn) {
+          resetAllBtn.addEventListener('click', () => {
+            stopTimer();
+            state = createDefaultState();
+            state.role = 'admin';
+            state.adminUnlocked = true;
+            state.activeTab = 'settings';
+            saveState();
+            render();
+            showToast('Dados restaurados para o padrão!', 'info');
+          });
+        }
+      }
+
+      configureAutoSync();
+      render();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('PWA registrado com sucesso:', reg.scope))
+          .catch((err) => console.error('Erro ao registrar PWA:', err));
+      });
+    }
+  </script>
+</body>
+</html>
